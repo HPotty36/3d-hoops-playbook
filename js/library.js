@@ -84,12 +84,11 @@ export function createLibrary({ plays, sections, tr, localize, onSelect, collaps
     // Enter: 첫 결과를 연다. ↓: 첫 결과를 열고 목록으로 들어간다 (그다음 ↑/↓는 결과 사이를 옮겨 다닌다).
     // 검색어가 없으면 작전을 바꾸지 않는다: ↓는 지금 작전으로 포커스만 옮기고 Enter는 아무 일도 하지 않는다
     if ((e.key === 'Enter' || e.key === 'ArrowDown') && !e.isComposing) {
-      const visible = [...list.querySelectorAll('.play-item')].filter((b) => !b.closest('[hidden]'));
       if (!normalize(input.value)) {
-        if (e.key === 'ArrowDown') { e.preventDefault(); (visible.find((b) => b.dataset.id === activeId) || visible[0])?.focus({ preventScroll: true }); }
+        if (e.key === 'ArrowDown') { e.preventDefault(); focusCurrent(); }
         return;
       }
-      const first = visible[0];
+      const first = [...list.querySelectorAll('.play-item')].find((b) => !b.closest('[hidden]'));
       if (!first) return;
       e.preventDefault();
       if (first.dataset.id !== activeId) onSelect(+first.dataset.idx);
@@ -167,13 +166,16 @@ export function createLibrary({ plays, sections, tr, localize, onSelect, collaps
       if (on) b.setAttribute('aria-current', 'true');
       else b.removeAttribute('aria-current');
     });
-    // 주소로 연 작전이나 ↑/↓로 고른 작전이 목록 밖에 있으면 목록만 스크롤해 보이게 한다 (페이지는 움직이지 않는다)
-    const it = list.querySelector('.play-item.active');
-    if (it && list.offsetParent) {
-      const lr = list.getBoundingClientRect(), r = it.getBoundingClientRect();
-      if (r.top < lr.top) list.scrollTop -= lr.top - r.top + 8;
-      else if (r.bottom > lr.bottom) list.scrollTop += r.bottom - lr.bottom + 8;
-    }
+    // 주소로 연 작전이나 ↑/↓로 고른 작전이 목록 밖에 있으면 보이게 한다
+    scrollToItem(list.querySelector('.play-item.active'));
+  }
+
+  // 목록만 스크롤해 그 작전이 보이게 한다 (페이지는 움직이지 않는다)
+  function scrollToItem(it) {
+    if (!it || !list.offsetParent) return;
+    const lr = list.getBoundingClientRect(), r = it.getBoundingClientRect();
+    if (r.top < lr.top) list.scrollTop -= lr.top - r.top + 8;
+    else if (r.bottom > lr.bottom) list.scrollTop += r.bottom - lr.bottom + 8;
   }
 
   // 언어가 바뀌면 문구까지 다시 그린다 (검색어와 필터는 유지)
@@ -196,6 +198,18 @@ export function createLibrary({ plays, sections, tr, localize, onSelect, collaps
     collapsed.delete(sec.id);
     onCollapse([...collapsed]);
     renderList();
+  }
+
+  // 지금 작전으로 포커스를 옮긴다: 접힌 갈래에 있으면 펼치고, 목록 밖으로 밀려나 있으면 보이게 스크롤한다.
+  // 난이도로 걸러져 목록에 없으면 첫 작전으로 (그다음 ↓도 이 작전부터 시작한다)
+  function focusCurrent() {
+    const ids = order().map((i) => plays[i].id);
+    const id = ids.includes(activeId) ? activeId : ids[0];
+    if (!id) return;
+    reveal(id);
+    const it = list.querySelector(`.play-item[data-id="${id}"]`);
+    scrollToItem(it);
+    it?.focus({ preventScroll: true });
   }
 
   const focusActive = () => list.querySelector('.play-item.active')?.focus({ preventScroll: true });

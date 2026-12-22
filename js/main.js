@@ -542,6 +542,8 @@ function seekStep(k, play) {
   closePrompt();
   k = clamp(k, 0, cp.steps.length - 1);
   state.t = cp.steps[k].s0 + 0.001;
+  // 단계별 모드에서 단계를 넘기는 것은 멈춤이 아니라 진행이다. 앞서 멈춘 적이 있어도 여기서 풀어, 다음에 자동 모드로 바꾸면 이어서 재생한다
+  if (state.readMode === 'step') state.userPaused = false;
   if (play !== undefined) {
     state.playing = play;
     if (play) state.userPaused = false;   // 단계 목록·'보기'로 다시 재생하면 멈춰 둔 상태가 아니다
@@ -871,7 +873,9 @@ function bindUI() {
     closePrompt();
     state.scrubbing = true;
     state.playing = false;
-    state.userPaused = true;   // 타임라인을 끌면 재생이 멈춘 채로 남는다 (읽기 모드를 바꿔도 다시 시작하지 않게)
+    // 타임라인을 끌면 재생이 멈춘 채로 남는다 (읽기 모드를 바꿔도 다시 시작하지 않게).
+    // 단계별 모드는 원래 단계마다 기다리므로 멈춘 것으로 치지 않는다
+    state.userPaused = state.readMode !== 'step';
     state.hold = null;
     state.waiting = false;
     syncPlayBtn();

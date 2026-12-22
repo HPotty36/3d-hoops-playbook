@@ -19,8 +19,10 @@
     // 3D를 준비하다 오류가 나면(모듈을 못 받거나 WebGL을 못 쓰는 등) 빈 껍데기 대신 안내를 보여 준다
     // 앱의 스크립트(js/, jsDelivr의 Three.js)에서 난 오류만 본다. 확장 프로그램 같은 다른 스크립트의 오류로 화면을 숨기지 않게
     window.addEventListener('error', function (e) {
-      if (window.__playbook || !/\/js\/|cdn\.jsdelivr\.net/.test(e.filename || '')) return;
-      document.documentElement.classList.add('app-failed');
+      if (window.__playbook) return;
+      // import map이 없는 옛 브라우저는 'three'를 찾지 못한 오류를 js/main.js가 아니라 이 페이지의 오류로 알린다
+      var noMap = window.HTMLScriptElement && HTMLScriptElement.supports && !HTMLScriptElement.supports('importmap');
+      if (noMap || /specifier/i.test(e.message || '') || /\/js\/|cdn\.jsdelivr\.net/.test(e.filename || '')) document.documentElement.classList.add('app-failed');
     });
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg" />
