@@ -49,13 +49,13 @@ export default {
     ],
     reads: {
       prompt: 'How does the defense guard [2] coming off the screens?',
-      base: { label: 'Caught on screens', why: 'Caught on two screens in a row, the defender falls far behind. Catch and shoot right away.' },
+      base: { label: 'Caught on screens', desc: '[x2] gets caught on both screens and falls behind.', why: 'Caught on two screens in a row, the defender falls far behind. Catch and shoot right away.' },
       options: [
         {
           label: 'Trail', why: 'A defender on the hip takes away the outside but opens the inside. Curl around the screen toward the rim.',
           steps: [
             { title: 'Trail', text: '[x2] stays tight on the hip of [2] and goes through the screens with [2] (the **trail**). Coming out to the wing now would leave no room for a three.' },
-            { title: 'Curl', text: 'Instead of popping out, [2] wraps tightly around the screen from [3] and heads for the rim (the **curl**). [x2] is a step behind, and [2] catches the pass from [1] and finishes with a floater.' },
+            { title: 'Curl', text: 'Instead of popping out, [2] wraps tightly around the screen from [3] and heads for the rim (the **curl**). [x2] is a step behind, and [2] catches the pass from [1] and lays it in.' },
           ],
         },
         {
@@ -125,7 +125,7 @@ export default {
   reads: {
     at: 1,
     prompt: '수비는 스크린을 도는 슈터 [2]를 어떻게 막을까요?',
-    base: { id: 'caught', label: '스크린에 걸림', why: '스크린 두 개에 연달아 걸리면 수비가 한참 뒤처집니다. 받자마자 던집니다.' },
+    base: { id: 'caught', label: '스크린에 걸림', desc: '[x2]가 스크린 두 개에 연달아 걸려 뒤처집니다.', why: '스크린 두 개에 연달아 걸리면 수비가 한참 뒤처집니다. 받자마자 던집니다.' },
     options: [
       {
         id: 'trail',
@@ -146,7 +146,7 @@ export default {
           {
             title: '컬',
             dur: 1.7,
-            text: '[2]는 바깥으로 나가지 않고 [3]의 스크린을 꽉 감아 림 쪽으로 파고듭니다(**컬**). 뒤에 붙어 있던 [x2]는 한 발 늦고, [1]의 패스를 받은 [2]가 플로터로 마무리합니다.',
+            text: '[2]는 바깥으로 나가지 않고 [3]의 스크린을 꽉 감아 림 쪽으로 파고듭니다(**컬**). 뒤에 붙어 있던 [x2]는 한 발 늦고, [1]의 패스를 받은 [2]가 레이업으로 마무리합니다.',
             move: { o2: { path: [[7.5, 17.5], [3.6, 15.8], [1.4, 10.5]], t: [0, 0.6] } },
             ball: [
               { type: 'pass', to: 'o2', at: 0.32 },

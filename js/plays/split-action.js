@@ -50,7 +50,7 @@ export default {
     ],
     reads: {
       prompt: 'How does the defense play the split screen?',
-      base: { label: 'Chase the cutter', why: 'When the screener\'s defender gets pulled toward the cutter, the screener who popped is open. Kick it out of the post.' },
+      base: { label: 'Chase the cutter', desc: '[x1], guarding the screener, goes with the cutter, [2].', why: 'When the screener\'s defender gets pulled toward the cutter, the screener who popped is open. Kick it out of the post.' },
       options: [
         {
           label: 'Switch', why: 'A switch needs a screen to switch on. If the screener slips to the rim before contact, both get away.',
@@ -131,7 +131,7 @@ export default {
   reads: {
     at: 2,
     prompt: '수비는 스플릿 스크린을 어떻게 막을까요?',
-    base: { id: 'chase-curl', label: '커터 쫓기', why: '커터를 막으러 스크리너의 수비가 끌려가면 팝한 스크리너가 빕니다. 포스트에서 빼 줍니다.' },
+    base: { id: 'chase-curl', label: '커터 쫓기', desc: '스크리너를 막던 [x1]이 커터 [2]를 따라갑니다.', why: '커터를 막으러 스크리너의 수비가 끌려가면 팝한 스크리너가 빕니다. 포스트에서 빼 줍니다.' },
     options: [
       {
         id: 'switch',

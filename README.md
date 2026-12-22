@@ -95,7 +95,7 @@ A play is only half the story; the other half is what the defense does. Every pl
 | `Space` | Play / pause |
 | `Enter` | Skip the reading pause and play the step now |
 | `←` `→` | Previous / next step |
-| `↑` `↓` | Previous / next play |
+| `↑` `↓` | Previous / next play (three-column layout, or with focus in the play list) |
 | `1`–`5` | Camera: Coach · Broadcast · Top-down board · Baseline · Ball follow |
 | `D` `N` `L` | Toggle defense · floor notation · number labels |
 | `R` | Restart |
@@ -105,23 +105,23 @@ A play is only half the story; the other half is what the defense does. Every pl
 | Mouse drag / wheel | Orbit and zoom freely |
 
 - Drag the timeline to freeze any moment; click a step in the right panel to jump to it.
-- Play list: grouped by section and category, with search (Korean or English names and common aliases such as `PnR`) and a difficulty filter. On phones, tap the play title to open the list as a bottom sheet.
+- Play list: grouped by section and category, with search (Korean or English names, common aliases such as `PnR`, and defensive reads such as `blitz`) and a difficulty filter. On phones, tap the play title to open the list as a bottom sheet.
 - Deep links: `#hammer` opens a play directly, `?cam=top&t=3.5#hammer` opens it paused at 3.5 s from the top-down camera, and `?read=blitz#pick-and-roll` opens a read.
 - Language: the `KO | EN` toggle switches every label, caption, and play note without restarting playback. `?lang=en` or `?lang=ko` forces a language; otherwise your last choice (or the browser language) is used.
 - Theme: the sun/moon button next to the language toggle switches between dark and light mode, including the 3D scene. Until you pick one, it follows your system setting.
 
-### Reading mode
+### Caption pause
 
-`1×` is real game speed, which is too fast to read along. So at the start of every step the playback pauses briefly: the court already shows that step's routes and highlights the players involved while you read the caption, then the action plays.
+`1×` is real game speed, which is too fast to read along, so the app has a **Caption pause** setting. At the start of every step, playback pauses briefly. The court already shows that step's routes and highlights the players involved while you read the caption, then the action plays.
 
 | Mode | Behavior |
 |------|------|
 | Auto (default) | Pause length scales with the caption length (2.5–10 s) |
 | Relaxed | 1.7× longer than Auto |
-| Step-by-step | Stops at every step until you press Play, `Space`, or `Enter` |
+| Step | Stops at every step until you press Play, `Space`, or `Enter` |
 | Off | Continuous playback |
 
-A ring countdown and a **Play now** button appear next to the caption. Your reading mode, speed, display toggles, language, and theme are remembered in the browser.
+A ring countdown and a **Play now** button appear next to the caption. Your caption pause, speed, display toggles, language, and theme are remembered in the browser.
 
 ### Floor notation
 
@@ -130,6 +130,7 @@ A ring countdown and a **Play now** button appear next to the caption. Your read
 | White line + arrow | Cut (movement without the ball) |
 | Yellow zigzag | Dribble |
 | Orange dashes | Pass |
+| Two short orange bars | Handoff |
 | Cyan line + T-bar | Screen |
 | Pink dots | Shot |
 | Thin blue loop | Zone shape (defensive schemes) |
@@ -289,8 +290,8 @@ This is an unofficial, non-commercial educational project. It is **not affiliate
 
 | # | 작전 | 분류 | 난이도 | 한 줄 요약 | 수비 대응별 분기 |
 |---|------|------|:---:|------|------|
-| 1 | 픽 앤 롤 | 온볼 스크린 | ●○○ | 스크린 → 돌파 → 롤맨에게 패스, 가장 기본적인 2인 공격 | 드롭 · 헤지 · 스위치 · 블리츠 · 언더 |
-| 2 | 픽 앤 팝 | 온볼 스크린 | ●○○ | 스크리너가 림 대신 3점 라인으로 빠져 슈팅 | 헤지 · 스위치 · 업 투 터치 · 로테이션 |
+| 1 | 픽앤롤 | 온볼 스크린 | ●○○ | 스크린 → 돌파 → 롤맨에게 패스, 가장 기본적인 2인 공격 | 드롭 · 헤지 · 스위치 · 블리츠 · 언더 |
+| 2 | 픽앤팝 | 온볼 스크린 | ●○○ | 스크리너가 림 대신 3점 라인으로 빠져 슈팅 | 헤지 · 스위치 · 업 투 터치 · 로테이션 |
 | 3 | 스페인 픽앤롤 | 온볼 스크린 | ●●● | 픽앤롤 + 롤맨 수비에게 거는 백스크린 | 롤맨 도움 · 슈터 고정 · 백스크린 피하기 · 올 스위치 |
 | 4 | 혼즈 | 온볼 스크린 | ●●○ | 엘보의 두 빅맨, 하이 픽앤롤 → 하이-로우 | 빅맨 도움 · 스위치 · 엘보 디나이 · 한쪽으로 몰기 |
 | 5 | 플로피 | 오프볼 스크린 | ●●○ | 림 아래 슈터가 싱글/스태거 스크린 중 선택 | 스크린에 걸림 · 트레일 · 탑 락킹 · 스위치 |
@@ -326,10 +327,10 @@ This is an unofficial, non-commercial educational project. It is **not affiliate
 | 28 | 백스크린 롭 | 베이스라인 인바운드 | ●●● | 탑의 백스크린으로 림 앞 앨리웁 | 디나이 · 스위치 · 도움 수비 |
 | 29 | 사이드라인 스태거 | 사이드라인 인바운드 | ●●○ | 슈터가 베이스라인을 건너와 스태거를 타고 탑에서 3점 | 트레일 · 탑 락킹 · 스위치 |
 | 30 | 사이드라인 롭 | 사이드라인 인바운드 | ●●○ | 엘보의 백스크린으로 사이드라인에서 롭 패스 | 스크린에 걸림 · 스위치 · 도움 수비 |
-| 31 | 디나이 깨기 | 사이드라인 인바운드 | ●○○ | 다운 스크린으로 가드를 빼내 곧바로 픽 앤 롤 | 기본 수비 · 디나이 · 스위치 |
+| 31 | 디나이 깨기 | 사이드라인 인바운드 | ●○○ | 다운 스크린으로 가드를 빼내 곧바로 픽앤롤 | 기본 수비 · 디나이 · 스위치 |
 | 32 | 램 | 타임아웃 후 작전 | ●●● | 윙이 먼저 빅맨의 수비를 막고, 빅맨이 볼 스크린 | 드롭 · 스위치 · 헤지 |
 | 33 | 미끼 & 역습 | 타임아웃 후 작전 | ●●● | 상대가 준비한 핀다운을 보여 주고 반대로 끊어 들어가기 | 오버플레이 · 기본 수비 · 스위치 |
-| 34 | 마지막 슛 | 막판 작전 | ●●○ | 동점, 7.5초: 기다렸다가 1초 남기고 슛이 나오도록 맞춘 픽 앤 롤 | 드롭 · 블리츠 · 스위치 |
+| 34 | 마지막 슛 | 막판 작전 | ●●○ | 동점, 7.5초: 기다렸다가 1초 남기고 슛이 나오도록 맞춘 픽앤롤 | 드롭 · 블리츠 · 스위치 |
 | 35 | 동점 3점 | 막판 작전 | ●●○ | 3점 뒤진 채 8초: 사이드라인에서 스태거로 동점 3점 | 트레일 · 스위치 · 탑 락킹 |
 | 36 | 1초 미만 | 막판 작전 | ●●● | 0.9초: 공을 잡는 순간 시계가 흐르니 받아서 바로 던지거나 팁 인 | 디나이 · 스위치 · 오버플레이 |
 
@@ -365,7 +366,7 @@ This is an unofficial, non-commercial educational project. It is **not affiliate
 | `Space` | 재생 / 일시정지 |
 | `Enter` | 읽는 시간을 건너뛰고 바로 재생 |
 | `←` `→` | 이전 / 다음 단계 |
-| `↑` `↓` | 이전 / 다음 작전 |
+| `↑` `↓` | 이전 / 다음 작전 (세 칸으로 보이는 넓은 화면, 또는 목록에 포커스가 있을 때) |
 | `1`–`5` | 카메라: 코치 · 중계 · 전술판(탑뷰) · 엔드라인 · 공 추적 |
 | `D` `N` `L` | 수비 · 전술판 표기 · 번호 라벨 켜고 끄기 |
 | `R` | 처음부터 다시 |
@@ -375,7 +376,7 @@ This is an unofficial, non-commercial educational project. It is **not affiliate
 | 마우스 드래그 / 휠 | 자유롭게 회전 · 확대 |
 
 - 타임라인을 드래그하면 원하는 순간에 멈춰서 볼 수 있고, 오른쪽 패널의 단계를 누르면 그 단계로 바로 이동합니다.
-- 작전 목록은 갈래·유형별로 묶여 있고, 검색(한국어·영어 이름, `PnR` 같은 별칭)과 난이도 필터를 쓸 수 있습니다. 휴대전화에서는 작전 제목을 누르면 목록이 아래에서 올라옵니다.
+- 작전 목록은 갈래·유형별로 묶여 있고, 검색(한국어·영어 이름, `PnR` 같은 별칭, `블리츠` 같은 수비 대응)과 난이도 필터를 쓸 수 있습니다. 휴대전화에서는 작전 제목을 누르면 목록이 아래에서 올라옵니다.
 - 주소 뒤에 `#hammer`처럼 작전 id를 붙이면 그 작전이 바로 열리고, `?cam=top&t=3.5#hammer`처럼 붙이면 그 장면에서 멈춘 채로, `?read=blitz#pick-and-roll`처럼 붙이면 그 읽기로 열립니다.
 - 오른쪽 위 `KO | EN` 토글로 언어를 바꿀 수 있습니다. 재생은 멈추지 않고 모든 문구와 설명이 바로 바뀝니다. `?lang=ko` / `?lang=en`으로 언어를 지정해 열 수도 있습니다.
 - 언어 토글 옆 해/달 버튼으로 다크 모드와 라이트 모드를 바꿀 수 있습니다(3D 코트 배경까지 함께 바뀜). 직접 고르기 전에는 시스템 설정을 따릅니다.
@@ -400,6 +401,7 @@ This is an unofficial, non-commercial educational project. It is **not affiliate
 | 흰 실선 + 화살표 | 컷(공 없이 이동) |
 | 노란 지그재그 | 드리블 |
 | 주황 점선 | 패스 |
+| 짧은 주황 두 줄 | 핸드오프 |
 | 하늘색 선 + T자 | 스크린 |
 | 분홍 점선 | 슛 |
 | 가는 파란 고리 | 존 모양(수비 전술) |

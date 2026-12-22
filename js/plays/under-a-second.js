@@ -4,7 +4,7 @@ export default {
   name: '1초 미만',
   category: 'late',
   difficulty: 3,
-  aliases: ['catch and shoot', 'tip play', '버저비터'],
+  aliases: ['catch and shoot', 'tip play', 'buzzer beater', '버저비터'],
   situation: { period: 4, clock: 0.9, shotClock: null, score: [97, 98] },
   summary:
     '1점 뒤진 채 0.9초가 남았고, 사이드라인에서 공을 넣습니다. 시계는 코트 안에서 공을 잡는 순간부터 흐르므로, 공을 받자마자 던지거나(**캐치 앤 슛**) 림 앞에서 바로 밀어 넣어야 합니다. [5]의 다운 스크린을 타는 [2]가 중심이고, 수비에 따라 받는 곳이 바뀝니다.',
@@ -25,7 +25,7 @@ export default {
   en: {
     name: 'Under a Second',
     summary:
-      'Down one with 0.9 seconds left, inbounding from the sideline. The clock starts the moment the ball is caught on the court, so the shot has to come right off the catch (the **catch and shoot**) or be tipped in at the rim. [2], coming off [5]\'s down screen, is the main option, and where the catch happens depends on the defense.',
+      'Down one with 0.9 seconds left, inbounding from the sideline. The clock starts the moment the ball is caught on the court, so the shot has to come right off the catch (the **catch and shoot**) or be a quick finish at the rim. [2], coming off [5]\'s down screen, is the main option, and where the catch happens depends on the defense.',
     when:
       'For the last second of a game, with no time to dribble. Movement before the inbound costs no time, so use it to open a gap.',
     keys: [
@@ -42,11 +42,11 @@ export default {
     steps: [
       { title: 'Down screen', text: '[3] holds the ball out of bounds on the left sideline; the clock will not start until the catch. [2] waits on the left block while [5] comes down from the elbow and stands on [x2]\'s high side (the **down screen**). [4] waits in the right corner.' },
       { title: 'Deny', text: '[2] starts up toward the screen, but [x2] gets over the top of it first to take away the catch (the **deny**). [2] plants and cuts back to the rim, and [3] lofts the ball toward the front of the rim.' },
-      { title: 'Tip-in', text: '[2] catches the lob at the rim and puts it right in before the buzzer.' },
+      { title: 'Lob finish', text: '[2] catches the lob at the rim and finishes before the buzzer.' },
     ],
     reads: {
       prompt: '0.9 seconds left. How does the defense play [2] coming off [5]\'s down screen?',
-      base: { label: 'Deny', why: 'If [x2] jumps over the top to take away the catch, the rim behind is open. A lob to [2] there, tipped right in.' },
+      base: { label: 'Deny', why: 'If [x2] jumps over the top to take away the catch, the rim behind is open. A lob to [2] there for a quick finish.' },
       options: [
         {
           label: 'Switch', why: 'If [x5] has to switch onto [2] from the other side of the screen, [x5] is late. [2] curls into the gap for a catch and shoot.',
@@ -92,9 +92,9 @@ export default {
       },
     },
     {
-      title: '팁 인',
+      title: '롭 마무리',
       dur: 1.2,
-      text: '[2]가 림 앞에서 롭을 잡아 버저가 울리기 전에 바로 밀어 넣습니다.',
+      text: '[2]가 림 앞에서 롭을 잡아 버저가 울리기 전에 그대로 마무리합니다.',
       ball: [{ type: 'shot', at: 0.35, pts: 2, kind: 'dunk' }],
       def: { d2: { path: [[-6, 9.6]], t: [0, 0.7] }, d3: { sag: 0.2 }, d5: { sag: 0 }, d4: { sag: 0.2 }, d1: { sag: 0.2 } },
     },

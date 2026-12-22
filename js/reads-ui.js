@@ -34,6 +34,9 @@ export function createReadsUI({ tabs, prompt, tr, fmt, onTab, onPick }) {
     prompt.querySelectorAll('.bp-options button').forEach((b) => b.classList.toggle('current', b.dataset.read === id));
   }
 
+  // 선택지가 무슨 뜻인지 한 줄로. 처음에는 지금 읽기, 마우스나 포커스가 올라간 선택지가 있으면 그 설명
+  const descHtml = (r) => (r?.desc ? `<b>${esc(r.label)}</b>${fmt(r.desc)}` : '');
+
   // zone: 존 수비 작전이면 '공격 해법 고르기'
   function promptHtml(meta, currentId, zone = false) {
     const cur = meta.reads.find((r) => r.id === currentId) || meta.reads[0];
@@ -41,7 +44,9 @@ export function createReadsUI({ tabs, prompt, tr, fmt, onTab, onPick }) {
       <p class="sr-only">${esc(tr(zone ? 'branch.title.zone' : 'branch.title'))}</p>
       <p class="bp-q" id="bp-q">${fmt(meta.prompt)}</p>
       <div class="bp-options">${meta.reads.map((r) =>
-        `<button type="button" data-read="${r.id}" class="${r.id === currentId ? 'current' : ''}">${esc(r.label)}</button>`).join('')}</div>
+        `<button type="button" data-read="${r.id}" class="${r.id === currentId ? 'current' : ''}"${r.desc ? ` aria-describedby="bp-d-${r.id}"` : ''}>${esc(r.label)}</button>`).join('')}</div>
+      <p class="bp-desc" aria-hidden="true">${descHtml(cur)}</p>
+      <div hidden>${meta.reads.map((r) => `<span id="bp-d-${r.id}">${esc(r.desc.replace(/\[(x?\d)\]/g, '$1'))}</span>`).join('')}</div>
       <div class="bp-foot">
         <span class="bp-bar" hidden><i></i></span>
         <span class="bp-hint">${esc(tr('branch.continue', { label: cur.label, ro: josaRo(cur.label) }))} <kbd>Enter</kbd></span>
@@ -53,7 +58,15 @@ export function createReadsUI({ tabs, prompt, tr, fmt, onTab, onPick }) {
     // 먼저 보이게 한 뒤 내용을 채운다: 보이는 영역에 새로 들어온 내용이어야 스크린 리더가 읽는다
     prompt.hidden = false;
     prompt.innerHTML = promptHtml(meta, currentId, zone);
-    prompt.querySelectorAll('.bp-options button').forEach((b) => b.addEventListener('click', () => onPick(b.dataset.read)));
+    const desc = prompt.querySelector('.bp-desc');
+    const describe = (id) => { desc.innerHTML = descHtml(meta.reads.find((r) => r.id === id)); };
+    const focused = () => prompt.querySelector('.bp-options button:focus')?.dataset.read;
+    prompt.querySelectorAll('.bp-options button').forEach((b) => {
+      b.addEventListener('click', () => onPick(b.dataset.read));
+      b.addEventListener('pointerenter', () => describe(b.dataset.read));
+      b.addEventListener('pointerleave', () => describe(focused() ?? current));
+      b.addEventListener('focus', () => describe(b.dataset.read));
+    });
   }
 
   function hidePrompt() {

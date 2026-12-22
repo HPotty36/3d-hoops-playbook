@@ -1,7 +1,8 @@
 // reads.js: 분기 작전을 일반 작전 객체로 바꾸는 순수 함수들
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readIds, variant, branchTime, readMeta } from '../js/reads.js';
+import { readIds, readLabels, variant, branchTime, readMeta } from '../js/reads.js';
+import { PLAYS } from '../js/plays/index.js';
 
 const step = (title, dur) => ({ title, dur, text: `${title} 설명`, move: {} });
 const fixture = {
@@ -53,14 +54,29 @@ test('branchTime sums the shared steps', () => {
 });
 
 test('readMeta localizes labels and prompt with Korean fallback', () => {
-  assert.deepEqual(readMeta(fixture, 'en').reads[1], { id: 'switch', label: 'Switch', why: 'why switch' });
+  assert.deepEqual(readMeta(fixture, 'en').reads[1], { id: 'switch', label: 'Switch', why: 'why switch', desc: '' });
   assert.equal(readMeta(fixture, 'en').prompt, 'How does [x5] guard it?');
   assert.equal(readMeta(fixture, 'ko').prompt, '[x5]가 어떻게 막나요?');
-  assert.deepEqual(readMeta(fixture, 'ko').reads[0], { id: 'drop', label: '드롭', why: '드롭 이유' });
+  assert.deepEqual(readMeta(fixture, 'ko').reads[0], { id: 'drop', label: '드롭', why: '드롭 이유', desc: '' });
   assert.equal(readMeta(fixture, 'en').at, 1);
   assert.equal(readMeta(noReads, 'ko'), null);
   const partial = { ...fixture, en: { name: 'Test' } };
   assert.equal(readMeta(partial, 'en').reads[1].label, '스위치');
+});
+
+// 분기점에서 '드롭', 'Blitz' 같은 이름만 보고 고르지 않게, 모든 읽기에 한 문장 설명이 있어야 한다
+test('every read has a one-sentence description in both languages', () => {
+  for (const p of PLAYS) for (const lang of ['ko', 'en']) for (const r of readMeta(p, lang)?.reads ?? []) {
+    assert.ok(r.desc.length > 5 && r.desc.length <= 130, `${p.id} ${lang} ${r.id}: "${r.desc}"`);
+    assert.equal(/[가-힣]/.test(r.desc), lang === 'ko', `${p.id} ${lang} ${r.id} language`);
+    assert.equal((r.desc.match(/[.。](?=\s|$)/g) || []).length, 1, `${p.id} ${lang} ${r.id} one sentence`);
+  }
+});
+
+test('read labels cover both languages', () => {
+  assert.deepEqual(readLabels(fixture).slice(0, 2), ['드롭', '스위치']);
+  assert.ok(readLabels(fixture).includes('Switch'));
+  assert.deepEqual(readLabels(noReads), []);
 });
 
 test('the Korean particle after a read label follows the last syllable', async () => {

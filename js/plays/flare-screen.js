@@ -11,7 +11,7 @@ export default {
     '수비가 공 쪽으로 몰려 반대편이 비어 있을 때, 슈터가 공을 받으러 다가오는 대신 멀어지며 받는 것이 더 편할 때 씁니다.',
   keys: [
     '스크리너는 슈터의 수비수가 따라가야 할 길, 즉 슈터가 퍼질 쪽에 섭니다.',
-    '[2]는 공을 등지고 반대쪽 윙으로 뒷걸음질하듯 퍼지며, 발을 맞춘 채 공을 받을 준비를 합니다.',
+    '[2]는 공에서 눈을 떼지 않고 반대쪽 윙으로 뒷걸음질하듯 퍼지며, 발을 맞춘 채 공을 받을 준비를 합니다.',
     '[1]은 수비 위로 넘기는 **스킵 패스**를 [2]가 멈추는 순간에 맞춰 던집니다.',
     '[5]·[3]은 공 쪽에 머물러 수비를 그쪽에 붙잡아 둡니다.',
   ],
@@ -29,7 +29,7 @@ export default {
       'When the defense crowds the ball side and the far side is empty, or when the shooter is more comfortable catching while moving away than coming toward the ball.',
     keys: [
       'The screener stands where the shooter\'s defender has to go, on the side the shooter will drift to.',
-      '[2] fades to the far wing with the back to the ball, feet ready to catch and shoot.',
+      '[2] fades to the far wing with eyes on the ball, feet ready to catch and shoot.',
       '[1] times the **skip pass** over the defense to arrive the moment [2] stops.',
       '[5] and [3] stay on the ball side to keep their defenders there.',
     ],

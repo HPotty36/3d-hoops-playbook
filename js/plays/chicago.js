@@ -50,7 +50,7 @@ export default {
     ],
     reads: {
       prompt: 'How does the defense play [2] coming off the pin-down?',
-      base: { label: 'Caught on screens', why: 'Hit by the pin-down and then the handoff, two screens in a row, the defender falls off. Shoot it right off the handoff.' },
+      base: { label: 'Caught on screens', desc: '[x2] gets caught on the pin-down and then the handoff, and falls behind.', why: 'Hit by the pin-down and then the handoff, two screens in a row, the defender falls off. Shoot it right off the handoff.' },
       options: [
         {
           label: 'Trail', why: 'A defender on the hip takes away the outside shot but opens the inside. Take the handoff, turn the corner and go to the rim.',
@@ -135,7 +135,7 @@ export default {
   reads: {
     at: 2,
     prompt: '수비는 핀다운을 타고 나온 [2]를 어떻게 막을까요?',
-    base: { id: 'caught', label: '스크린에 걸림', why: '핀다운과 핸드오프, 스크린 두 개를 연달아 맞으면 수비가 떨어집니다. 받자마자 던집니다.' },
+    base: { id: 'caught', label: '스크린에 걸림', desc: '[x2]가 핀다운과 핸드오프에 연달아 걸려 뒤처집니다.', why: '핀다운과 핸드오프, 스크린 두 개를 연달아 맞으면 수비가 떨어집니다. 받자마자 던집니다.' },
     options: [
       {
         id: 'trail',

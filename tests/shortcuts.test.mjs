@@ -45,3 +45,13 @@ test('in the read tabs only up/down move between tabs; left/right stay the step 
   assert.equal(roveIndex(3, 0, 'ArrowRight', false), -1);
   assert.equal(roveIndex(3, 0, 'ArrowLeft', false), -1);
 });
+
+test('a button that got focus from a mouse click leaves Space and Enter to playback', () => {
+  assert.equal(keyBelongsToTarget(el('button'), ' ', true), false);
+  assert.equal(keyBelongsToTarget(el('button'), 'Enter', true), false);
+  assert.equal(keyBelongsToTarget(el('input'), ' ', true), true);
+  assert.equal(keyBelongsToTarget(el('a'), 'Enter', true), true);
+  // 분기 선택지나 떠 있는 창 안의 버튼은 언제나 그 버튼에 맡긴다
+  const inPrompt = { closest: (sel) => (/button|#branch-prompt/.test(sel) && !/input/.test(sel) ? {} : null) };
+  assert.equal(keyBelongsToTarget(inPrompt, 'Enter', true), true);
+});

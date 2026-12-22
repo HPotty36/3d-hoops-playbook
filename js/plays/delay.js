@@ -4,7 +4,7 @@ export default {
   name: '딜레이',
   category: 'system',
   difficulty: 3,
-  aliases: ['delay offense', 'high post handoff', '딜레이 오펜스'],
+  aliases: ['delay offense', 'high post handoff', 'backdoor', '딜레이 오펜스', '백도어'],
   summary:
     '센터 [5]가 탑에서 공을 쥐고 공격의 중심이 되는 시스템 오펜스입니다. [5]가 윙 쪽으로 드리블하며 올라오는 슈터에게 공을 건네고(**핸드오프**), 수비가 어떻게 막느냐에 따라 돌파, 백도어, 3점이 갈립니다. 서두르지 않고 공을 쥔 채 수비를 끌어내 **딜레이**라는 이름이 붙었습니다.',
   when:

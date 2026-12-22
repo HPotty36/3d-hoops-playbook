@@ -4,10 +4,17 @@
 // reads: {
 //   at: 2,                          // 공유하는 단계 수: steps[0 .. at-1]은 모든 읽기에서 같다
 //   prompt: '…',                    // 분기점에서 묻는 질문
-//   base: { id, label, why },       // 기존 steps.slice(at)이 곧 기본 읽기
+//   base: { id, label, why, desc },  // 기존 steps.slice(at)이 곧 기본 읽기. desc는 counters에 없는 읽기에만 쓴다
 //   options: [{ id, label, why, steps: [...] }],   // steps는 분기점 이후 단계 전체
 // }
 // en.reads: { prompt, base: { label, why }, options: [{ label, why, steps: [{ title, text }] }] }  (순서로 짝지음)
+
+// 검색에 쓰는 읽기 이름 (두 언어)
+export function readLabels(play) {
+  const r = play.reads, e = play.en?.reads;
+  if (!r) return [];
+  return [r.base, ...r.options, e?.base, ...(e?.options ?? [])].map((x) => x?.label).filter(Boolean);
+}
 
 export function readIds(play) {
   const r = play.reads;
@@ -38,13 +45,19 @@ export function readMeta(play, lang) {
   const r = play.reads;
   if (!r) return null;
   const e = lang === 'en' ? play.en?.reads : null;
-  const pick = (ko, en) => ({ label: en?.label ?? ko.label, why: en?.why ?? ko.why });
+  // desc: 분기점에서 보여 줄 한 줄(수비가 무엇을 하는지, 존 작전은 공격이 무엇을 하는지). 대응 목록 설명의 첫 문장을 쓴다
+  const first = (s) => (s || '').match(/^.*?[.。](?=\s|$)/)?.[0] ?? (s || '');
+  const descOf = (id, ko, en) => {
+    const i = play.counters?.findIndex((c) => c.read === id) ?? -1;
+    return first((lang === 'en' && (en?.desc ?? play.en?.counters?.[i]?.desc)) || (ko.desc ?? play.counters?.[i]?.desc));
+  };
+  const pick = (id, ko, en) => ({ label: en?.label ?? ko.label, why: en?.why ?? ko.why, desc: descOf(id, ko, en) });
   return {
     at: r.at,
     prompt: e?.prompt ?? r.prompt,
     reads: [
-      { id: r.base.id, ...pick(r.base, e?.base) },
-      ...r.options.map((o, i) => ({ id: o.id, ...pick(o, e?.options?.[i]) })),
+      { id: r.base.id, ...pick(r.base.id, r.base, e?.base) },
+      ...r.options.map((o, i) => ({ id: o.id, ...pick(o.id, o, e?.options?.[i]) })),
     ],
   };
 }

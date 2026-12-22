@@ -117,10 +117,13 @@ export class CameraRig {
 
   // 공 추적은 상자에 맞추지 않고 공 주변을 본다. 좁은 화면에서는 더 물러난다
   followPose(ball) {
-    const aspect = this.camera.aspect, need = PRESETS.follow.need;
-    const k = aspect < need ? Math.min(2.4, Math.pow(need / aspect, aspect < 1 ? 1.15 : 0.85)) : 1;
     const target = followTarget(ball || this.lastBall);
-    return { pos: target.clone().addScaledVector(FOLLOW_OFFSET, k), target };
+    return { pos: target.clone().addScaledVector(FOLLOW_OFFSET, this.followScale()), target };
+  }
+
+  followScale() {
+    const aspect = this.camera.aspect, need = PRESETS.follow.need;
+    return aspect < need ? Math.min(2.4, Math.pow(need / aspect, aspect < 1 ? 1.15 : 0.85)) : 1;
   }
 
   presetFor(mode, ball) {
@@ -168,10 +171,14 @@ export class CameraRig {
     this.userMoved = false;
     this.fitAspect = this.camera.aspect;
     const { pos, target } = this.presetFor(mode);
+    // 두 자리를 직선으로 이으면 코트 바로 위를 지나며 화면이 한순간에 뒤집힌다(코치 → 엔드라인).
+    // 조준점을 중심으로 거리·높이각·방향각을 따로 이어서 옆으로 돌아가게 한다
+    const from = new THREE.Spherical().setFromVector3(this.camera.position.clone().sub(this.controls.target));
+    const to = new THREE.Spherical().setFromVector3(pos.clone().sub(target));
+    const turn = Math.atan2(Math.sin(to.theta - from.theta), Math.cos(to.theta - from.theta));
     this.tween = {
-      t: 0, dur,
-      fromPos: this.camera.position.clone(), fromTarget: this.controls.target.clone(),
-      toPos: pos, toTarget: target,
+      t: 0, dur: Math.abs(turn) > Math.PI / 2 ? dur * 1.4 : dur,   // 반대편으로 넘어갈 때는 천천히
+      from, to, turn, fromTarget: this.controls.target.clone(), toTarget: target,
     };
   }
 
@@ -186,20 +193,30 @@ export class CameraRig {
     this.tween = null;
   }
 
-  update(dt, ballPos) {
+  // atRim: 슛이나 림으로 띄운 패스가 날아가는 중인지. 공 추적 카메라가 공과 림을 함께 담는다
+  update(dt, ballPos, atRim = false) {
     if (ballPos) this.lastBall.copy(ballPos);
     if (this.tween) {
       const tw = this.tween;
       tw.t = Math.min(1, tw.t + dt / tw.dur);
       const e = easeInOut(tw.t);
-      this.camera.position.lerpVectors(tw.fromPos, tw.toPos, e);
       this.controls.target.lerpVectors(tw.fromTarget, tw.toTarget, e);
+      const mix = (a, b) => a + (b - a) * e;
+      const s = new THREE.Spherical(mix(tw.from.radius, tw.to.radius), mix(tw.from.phi, tw.to.phi), tw.from.theta + tw.turn * e).makeSafe();
+      this.camera.position.setFromSpherical(s).add(this.controls.target);
       if (tw.t >= 1) { this.tween = null; this.refit(); }   // 전환 중에 화면 비율이 바뀌었으면 끝난 뒤 다시 맞춘다
     } else if (this.mode === 'follow' && ballPos) {
       // 공을 부드럽게 따라가되 사용자가 돌린 각도는 유지
-      const delta = followTarget(ballPos).sub(this.controls.target).multiplyScalar(Math.min(1, dt * 3));
+      const want = atRim ? new THREE.Vector3(ballPos.x * 0.35, 4, 13) : followTarget(ballPos);
+      const delta = want.sub(this.controls.target).multiplyScalar(Math.min(1, dt * (atRim ? 5 : 3)));
       this.controls.target.add(delta);
       this.camera.position.add(delta);
+      // 슛이 날아가는 동안에는 물러나 림까지 담고, 끝나면 돌아온다. 사용자가 거리를 바꿔 놓았으면 그대로 둔다
+      if (!this.userMoved) {
+        const off = this.camera.position.clone().sub(this.controls.target), d = off.length();
+        const goal = FOLLOW_OFFSET.length() * this.followScale() * (atRim ? 1.5 : 1);
+        this.camera.position.copy(this.controls.target).addScaledVector(off.normalize(), d + (goal - d) * Math.min(1, dt * (atRim ? 5 : 2)));
+      }
     }
     this.selfUpdate = true;
     this.controls.update();

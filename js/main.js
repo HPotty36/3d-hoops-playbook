@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { compilePlay, ballAir, OFF, DEF, BASKET, dist2 } from './engine.js';
 import { buildCourt, SCENE_THEMES } from './court.js';
-import { createPlayer, posePlayer, handPoint, createBall, LABEL_SIZE } from './players.js';
+import { createPlayer, posePlayer, handPoint, createBall, createHalo, BALL_R, LABEL_SIZE, LABEL_Y } from './players.js';
 import { Notation } from './notation.js';
 import { CameraRig } from './camera.js';
 import { PLAYS, SECTIONS } from './plays/index.js';
@@ -36,6 +36,7 @@ renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 viewport.prepend(renderer.domElement);
+renderer.domElement.setAttribute('role', 'img');   // 이름은 작전이 바뀔 때 renderInfo가 붙인다
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(SCENE_THEMES.dark.bg);   // 실제 색은 applyTheme()에서 맞춘다
@@ -58,14 +59,15 @@ Object.assign(key.shadow.camera, { left: -38, right: 38, top: 38, bottom: -38, n
 key.shadow.bias = -0.0004;
 key.shadow.normalBias = 0.03;
 scene.add(key, key.target);
-const fill = new THREE.DirectionalLight(0xa9c4ff, 0.3);
-fill.position.set(-30, 30, -10);
+// 엔드라인 쪽에서 비추는 보조광: 이 빛이 약하면 엔드라인 카메라에서 유니폼이 갈색·남색으로 어두워져 번호 색과 달라 보인다
+const fill = new THREE.DirectionalLight(0xfff3e6, 1.1);
+fill.position.set(-14, 34, -30);
 scene.add(fill);
 
 // 선수 번호 라벨이 웹폰트를 쓰므로 선수는 폰트가 준비된 뒤 init()에서 만든다
 const players = {};
-const ball = createBall();
-scene.add(ball);
+const ball = createBall(), halo = createHalo();
+scene.add(ball, halo);
 const notation = new Notation(scene);
 const rig = new CameraRig(camera, renderer.domElement);
 let court = null;
@@ -176,6 +178,7 @@ function beginStep(k) {
 
 function skipWait() {
   if (state.prompt) { pickRead(state.read); return; }
+  if (atEnd()) { restart(); return; }
   if (state.hold) state.hold = null;
   else if (state.waiting) { state.waiting = false; state.playing = true; state.userPaused = false; syncPlayBtn(); }
 }
@@ -184,6 +187,8 @@ function skipWait() {
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function fmt(s) {
   return esc(s)
+    // 선수 칩과 바로 붙은 조사('[x5]는', "[5]'s")가 줄 끝에서 갈라지지 않게 묶는다
+    .replace(/(\[x?\d\])([^\s[*<]{1,4})(?=[\s*<]|$)/g, '<span class="nb">$1$2</span>')
     .replace(/\[x(\d)\]/g, '<span class="pc d">X$1</span>')
     .replace(/\[(\d)\]/g, '<span class="pc o">$1</span>')
     .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
@@ -202,11 +207,14 @@ function selectRead(id) {
   const ids = readIds(play);
   if (!ids.length) return;
   if (!ids.includes(id)) id = ids[0];
+  // 끝까지 본 뒤 다른 읽기를 고르면 비교하려는 것이므로 분기점부터 바로 재생한다 (중간에 직접 멈춘 경우는 멈춘 채로 둔다)
+  const ended = atEnd();
   closePrompt();
   state.read = id;
   state.readChosen = true;
   const bt = branchTime(play);
   const atBranch = state.t >= bt;
+  if (ended && atBranch) { state.playing = true; state.userPaused = false; showCourt(); }
   if (atBranch) { state.t = bt; state.hold = null; state.waiting = false; }
   state.cp = compiled(play, id);
   notation.build(state.cp);
@@ -216,6 +224,9 @@ function selectRead(id) {
   if (atBranch) beginStep(play.reads.at);
   syncPlayBtn();
 }
+
+// 작전이 끝까지 재생되어 마지막 장면에 멈춰 있는지
+const atEnd = () => !state.playing && !state.prompt && !state.scrubbing && !!state.cp && state.t >= state.cp.end - 0.01;
 
 const shouldPrompt = () => !!curPlay().reads && !state.readChosen && state.readMode !== 'off';
 
@@ -240,18 +251,38 @@ function openPrompt() {
     const bp = $('#branch-prompt');
     state.prompt = { remaining: total, total, held: bp.matches(':hover') || bp.contains(document.activeElement) };
   }
+  revealPrompt();
   syncPlayBtn();
 }
 
-// 지금 읽기 버튼으로 포커스. 페이지를 크게 끌어 올려 코트를 밀어내지 않게, 선택지가 겨우 보일 만큼만 스크롤한다.
-// 터치로 조작 중이면 포커스를 옮기지 않는다 (휴대폰에서 화면이 선택지로 밀려 코트가 가려지지 않게. 질문은 캡션의 aria-live가 읽는다)
-let touchInput = false;
-window.addEventListener('pointerdown', (e) => { touchInput = e.pointerType === 'touch'; }, true);
-window.addEventListener('keydown', () => { touchInput = false; }, true);
+// 마지막 입력이 터치·마우스인지 키보드인지. focusFromPointer: 지금 포커스가 마우스나 터치로 눌러서 간 것인지
+let touchInput = false, pointerInput = false, focusFromPointer = false;
+window.addEventListener('pointerdown', (e) => { pointerInput = true; touchInput = e.pointerType === 'touch'; }, true);
+window.addEventListener('keydown', () => { pointerInput = touchInput = false; }, true);
+document.addEventListener('focusin', () => { focusFromPointer = pointerInput; });
+
+const scrollMode = () => (reducedMotion.matches ? 'auto' : 'smooth');
+
+// 화면이 낮은 휴대폰에서 선택지가 아래로 잘려 있으면 보일 만큼만 스크롤한다. 코트 위쪽이 화면 밖으로 밀려나지는 않게 한다
+function revealPrompt() {
+  const p = $('#branch-prompt').getBoundingClientRect(), v = $('.view').getBoundingClientRect();
+  const by = Math.min(p.bottom + 12 - innerHeight, v.top - 4);
+  if (p.top > 0 && by > 0) window.scrollBy({ top: by, behavior: scrollMode() });
+}
+
+// 휴대폰·태블릿: 아래쪽 설명에서 재생을 시작하면 코트가 보이게 올라간다
+function showCourt() {
+  if (!mobileMQ.matches) return;
+  const v = $('.view').getBoundingClientRect();
+  // 코트 바로 위의 제목 줄을 기준으로 삼는다: 가로로 든 휴대폰에서는 .view가 화면에 붙어 있어(sticky) 제자리를 알 수 없다
+  if (v.top < 0 || v.bottom > innerHeight) window.scrollBy({ top: $('header.toolbar').getBoundingClientRect().bottom, behavior: scrollMode() });
+}
+
+// 지금 읽기 버튼으로 포커스. 터치로 조작 중이면 옮기지 않는다 (질문은 캡션의 aria-live가 읽는다)
 function focusPrompt() {
   if (touchInput) return;
   $('#branch-prompt .bp-options button.current')?.focus({ preventScroll: true });
-  $('#branch-prompt').scrollIntoView({ block: 'nearest' });
+  revealPrompt();
 }
 
 function closePrompt() {
@@ -261,7 +292,8 @@ function closePrompt() {
   readsUI.hidePrompt();
   $('#caption').classList.remove('has-prompt');
   $('#stage').classList.remove('prompt-open');
-  if (hadFocus) $('#btn-play').focus();
+  // 키보드로 골랐을 때만 재생 버튼으로 옮긴다. 마우스로 고른 뒤 Enter(바로 재생)나 Space가 엉뚱하게 재생 버튼을 누르지 않게
+  if (hadFocus && !focusFromPointer) $('#btn-play').focus({ preventScroll: true });
 }
 
 // auto: 자동 모드의 시간 초과나 읽기 모드 끄기로 넘어간 경우. 직접 고른 게 아니므로 다시 보면 또 묻는다.
@@ -297,19 +329,20 @@ function watchRead(id) {
   selectRead(id);
   seekStep(curPlay().reads.at - 1, true);
   // 대응 수비 목록이 다시 그려졌으므로 같은 '보기' 버튼에 포커스를 돌려준다
-  $(`#info-counters .watch[data-read="${id}"]`)?.focus();
+  $(`#info-counters .watch[data-read="${id}"]`)?.focus({ preventScroll: mobileMQ.matches });
+  showCourt();
 }
 
 // ── 작전 목록 (js/library.js) ────────────────────────────────
 const library = createLibrary({
   plays: PLAYS, sections: SECTIONS, tr, localize, catTerms: categoryTerms(SECTIONS, labelsFor),
-  onSelect: (i) => { selectPlay(i, true); if (sheet.open) sheet.close(); },
+  onSelect: (i) => { selectPlay(i, true, { push: true }); if (sheet.open) sheet.close(); },
   collapsed: collapsedSections,
   onCollapse: () => savePrefs(),
 });
 
-// 데스크톱은 사이드바에, 모바일(≤1100px)은 제목을 누르면 열리는 아래쪽 시트에 같은 목록을 둔다
-const mobileMQ = window.matchMedia('(max-width: 1100px)');
+// 데스크톱은 사이드바에, 좁은 화면(<1280px)은 제목을 누르면 열리는 아래쪽 시트에 같은 목록을 둔다
+const mobileMQ = window.matchMedia('(max-width: 1279px)');
 const sheet = $('#library-sheet');
 function mountLibrary() {
   if (mobileMQ.matches) $('#library-sheet .sheet-body').append(library.el);
@@ -334,6 +367,7 @@ function renderInfo() {
   $('#hud-cat').textContent = tr('hud.meta', { cat: tr(`cat.${p.category}`), level: tr(`level.${p.difficulty}`) });
   // 존 수비 작전: 범례에 '존', 대응 목록 제목은 '공격은 어떻게 깨나'
   $('[data-zone-only]').hidden = !state.cp.zone;
+  $('[data-handoff-only]').hidden = !state.cp.notes.flat().some((n) => n.kind === 'handoff');
   const hc = $('#h-counters');
   hc.dataset.i18n = state.cp.zone ? 'h.beats' : 'h.counters';
   hc.textContent = tr(hc.dataset.i18n);
@@ -356,7 +390,7 @@ function renderInfo() {
   $('#info-counters').innerHTML = c.counters.map((x, i) => {
     const rid = curPlay().counters[i]?.read;
     const watch = rid && ids.includes(rid)
-      ? `<button type="button" class="watch" data-read="${rid}"><svg aria-hidden="true"><use href="#i-play" /></svg>${esc(tr('branch.watch'))}</button>` : '';
+      ? `<button type="button" class="watch" data-read="${rid}" aria-label="${esc(tr('branch.watch.aria', { label: x.name }))}"><svg aria-hidden="true"><use href="#i-play" /></svg>${esc(tr('branch.watch'))}</button>` : '';
     return `<div><dt><span>${esc(x.name)}</span>${watch}</dt><dd>${fmt(x.desc)}</dd></div>`;
   }).join('');
   $$('#info-counters .watch').forEach((b) => b.addEventListener('click', () => watchRead(b.dataset.read)));
@@ -373,20 +407,21 @@ function renderInfo() {
     }
     const li = document.createElement('li');
     li.innerHTML = `<button><span class="n">${k + 1}</span><span class="st">${esc(st.title)}</span><span class="now">${tr('step.now')}</span></button>`;
-    li.querySelector('button').addEventListener('click', () => seekStep(k, true));
+    li.querySelector('button').addEventListener('click', () => { seekStep(k, true); showCourt(); });
     ol.append(li);
   });
   buildTimeline();
   $('#time-total').textContent = state.cp.end.toFixed(1);
   library.setActive(PLAYS[state.idx].id);
   document.title = `${c.name} · 3D Hoops Playbook`;
+  renderer.domElement.setAttribute('aria-label', tr('aria.court', { name: c.name }));
   state.stepShown = -1;
   fitCaption();
 }
 
 // 데스크톱: 캡션 높이를 이 작전에서 가장 긴 단계(읽는 시간 표시, 분기 직후 한 줄, 분기 선택지 포함)에 맞춰 둔다.
 // 단계마다 캡션 높이가 바뀌면 코트가 커졌다 작아졌다 하므로, 재생 중에는 코트 크기가 그대로 있게 한다
-const desktopMQ = window.matchMedia('(min-width: 1101px)');
+const desktopMQ = window.matchMedia('(min-width: 1280px)');
 function fitCaption() {
   const cap = $('#caption');
   cap.style.minHeight = '';
@@ -394,13 +429,14 @@ function fitCaption() {
   const probe = cap.cloneNode(true);
   probe.removeAttribute('aria-live');
   probe.setAttribute('aria-hidden', 'true');
-  probe.classList.remove('has-prompt');
+  probe.classList.remove('has-prompt', 'at-end');
   Object.assign(probe.style, { position: 'absolute', visibility: 'hidden', left: '0', top: '0', width: `${cap.offsetWidth}px`, minHeight: '0' });
   cap.after(probe);
   const q = (s) => probe.querySelector(s);
-  // 읽기 상태 줄(읽는 시간·기다림)은 가장 긴 문구로 잰다
+  // 상태 줄(읽는 시간·기다림)은 가장 긴 문구로 재고, 마지막 단계에서는 끝났을 때의 안내도 함께 잰다
+  const longest = [tr('status.hold', { n: 10 }), tr('status.wait')].reduce((a, b) => (b.length > a.length ? b : a));
   q('#cap-status').hidden = false;
-  q('#cap-status-text').textContent = [tr('status.hold', { n: 10 }), tr('status.wait')].reduce((a, b) => (b.length > a.length ? b : a));
+  q('#cap-status').classList.remove('wait', 'end');
   q('#branch-prompt').hidden = true;
   const play = curPlay(), m = meta();
   let h = 0;
@@ -418,14 +454,18 @@ function fitCaption() {
         q('#cap-read .chip').textContent = tr(state.cp.zone ? 'branch.chip.zone' : 'branch.chip', { label: r.label });
         q('#cap-read .why').innerHTML = fmt(r.why);
       }
-      h = Math.max(h, probe.offsetHeight);
+      const measure = (text, btn) => { q('#cap-status-text').textContent = text; q('#btn-skip span').textContent = tr(btn); h = Math.max(h, probe.offsetHeight); };
+      measure(longest, 'btn.skip');
+      if (k === c.steps.length - 1) measure(tr(endKey()), 'btn.replay');
     });
   }
   if (m) {
     probe.classList.add('has-prompt');
     q('#branch-prompt').hidden = false;
-    q('#branch-prompt').innerHTML = readsUI.promptHtml(m, state.read, !!state.cp.zone);
-    h = Math.max(h, probe.offsetHeight);
+    for (const r of m.reads) {
+      q('#branch-prompt').innerHTML = readsUI.promptHtml(m, r.id, !!state.cp.zone);
+      h = Math.max(h, probe.offsetHeight);
+    }
   }
   probe.remove();
   cap.style.minHeight = `${Math.ceil(h)}px`;
@@ -453,6 +493,8 @@ function showCaption(k) {
   });
 }
 
+const endKey = () => (state.cp.zone ? 'status.end.zone' : 'status.end');
+
 // ── 타임라인 (단계별 구간) ────────────────────────────────────
 let segEls = [];
 function buildTimeline() {
@@ -460,14 +502,14 @@ function buildTimeline() {
   const wrap = $('#tl-segs');
   wrap.innerHTML = '';
   const titles = content().steps.map((st) => st.title);
-  const parts = cp.steps.map((st, k) => ({ s0: st.s0, dur: st.dur, tail: false, label: `${k + 1} ${titles[k]}` }));
+  const parts = cp.steps.map((st, k) => ({ s0: st.s0, dur: st.dur, tail: false, n: k + 1, title: titles[k] }));
   if (cp.end - cp.total > 0.01) parts.push({ s0: cp.total, dur: cp.end - cp.total, tail: true });
   // 각 구간 아래에 단계 이름을 붙인다 (마지막 슛 이후 구간은 이름 없음)
   segEls = parts.map((part) => {
     const el = document.createElement('div');
     el.className = `tl-seg${part.tail ? ' tail' : ''}`;
     el.style.flex = `${part.dur} 1 0`;
-    el.innerHTML = `<div class="tl-bar"><i></i></div>${part.tail ? '' : `<span class="tl-label">${esc(part.label)}</span>`}`;
+    el.innerHTML = `<div class="tl-bar"><i></i></div>${part.tail ? '' : `<span class="tl-label">${part.n}<span> ${esc(part.title)}</span></span>`}`;
     el._fill = el.querySelector('i');
     el._part = part;
     wrap.append(el);
@@ -476,6 +518,17 @@ function buildTimeline() {
   // 분기점 표시(◆): 읽기가 갈라지는 단계의 왼쪽 끝
   const at = curPlay().reads?.at;
   if (at) segEls[at]?.classList.add('branch');
+  fitTimeline();
+}
+
+// 단계 이름이 칸에 다 들어가지 않으면 말줄임표 대신 번호만 보인다 (지금 단계는 언제나 이름까지)
+function fitTimeline() {
+  for (const el of segEls) {
+    const lab = el.querySelector('.tl-label');
+    if (!lab) continue;
+    el.classList.remove('num');
+    el.classList.toggle('num', lab.scrollWidth > el.clientWidth);
+  }
 }
 
 function tFromX(clientX) {
@@ -516,7 +569,8 @@ function updateTimeline(t) {
 
 // ── 재생 제어 ─────────────────────────────────────────────────
 // fromLink: 주소(?t=)로 연 첫 작전. 직접 고른 작전이면 다른 순간을 가리키는 ?t=를 지운다
-function selectPlay(i, autoplay, fromLink = false) {
+// push: 목록에서 고른 작전은 방문 기록에 남겨 뒤로 가기로 돌아올 수 있게 한다 (↑/↓로 넘겨 보는 것은 남기지 않는다)
+function selectPlay(i, autoplay, { fromLink = false, push = false } = {}) {
   closePrompt();
   state.idx = i;
   state.read = readIds(PLAYS[i])[0] ?? null;
@@ -532,7 +586,7 @@ function selectPlay(i, autoplay, fromLink = false) {
   snapHeadings();
   if (autoplay) beginStep(0);
   syncPlayBtn();
-  if (location.hash.slice(1) !== PLAYS[i].id) history.replaceState(null, '', `${location.pathname}${location.search}#${PLAYS[i].id}`);
+  if (location.hash.slice(1) !== PLAYS[i].id) history[push ? 'pushState' : 'replaceState'](null, '', `${location.pathname}${location.search}#${PLAYS[i].id}`);
   if (!fromLink) setParam('t', null);
   syncReadParam();
 }
@@ -552,7 +606,7 @@ function seekStep(k, play) {
   state.waiting = false;
   // 아직 읽기를 고르지 않았다면 분기 단계로 건너뛸 때도 선택지를 먼저 보여 준다
   if (k === curPlay().reads?.at && shouldPrompt()) { state.t = cp.steps[k].s0; openPrompt(); return; }
-  if (state.playing) beginStep(k);
+  if (state.playing || state.readMode === 'step') beginStep(k);   // 단계별 모드는 →로 넘겨도 그 단계 앞에서 기다린다
   syncPlayBtn();
 }
 
@@ -600,7 +654,33 @@ function snapHeadings() {
 
 // ── 프레임별 장면 적용 ────────────────────────────────────────
 const H = 0.05;
+let poseT = 0;   // 직전에 그린 시각. 다리와 공 회전은 작전 시간이 흐른 만큼만 움직인다
+const airPos = new THREE.Vector3();
+
+// 선수가 들고 있는 공의 자리: 가슴 앞(서 있을 때) → 옆 바닥(드리블) → 머리 위(슛)를 속도와 시각에 따라 섞는다.
+// 잡는 순간과 놓는 순간의 앞뒤 0.18초는 날아온(날아갈) 공의 자리와 잇는다. 모두 t만으로 정해져 타임라인을 끌어도 같다
+const CATCH_BLEND = 0.18, GATHER = 0.35;   // GATHER: 엔진의 shootingAt이 슛 자세를 시작하는 시점(놓기 전, 초)
+const smooth = (x) => { const k = clamp(x, 0, 1); return k * k * (3 - 2 * k); };
+function heldBall(id, t, speed, seg) {
+  const cp = state.cp, p = players[id], jy = cp.jumpY(id, t);
+  const fx = Math.sin(p.heading), fz = Math.cos(p.heading), at = p.root.position;
+  const i = cp.bsegs.indexOf(seg), w = Math.min(CATCH_BLEND, (seg.t1 - seg.t0) / 2);
+  const hp = handPoint(p);
+  ball.position.set(at.x + fx * 1.7, 3.75 + jy, at.z + fz * 1.7);
+  ball.position.lerp(airPos.set(hp.x, BALL_R + 2.42 * Math.abs(Math.cos((Math.PI * t) / 0.5)), hp.z), smooth((speed - 1) / 4));
+  if (cp.bsegs[i + 1]?.type === 'shot') ball.position.lerp(airPos.set(at.x + fx * 0.5, 7.7 + jy, at.z + fz * 0.5), smooth((t - (seg.t1 - GATHER)) / 0.24));
+  const toward = (s, when, left) => {
+    if (!s || s.type === 'hold' || left >= w) return;
+    const a = ballAir(s, when);
+    ball.position.lerp(airPos.set(a.x, a.y, a.z), smooth(1 - left / w));
+  };
+  toward(cp.bsegs[i - 1], seg.t0, t - seg.t0);
+  toward(cp.bsegs[i + 1], seg.t1, seg.t1 - t);
+}
+
 function applyState(t, dt) {
+  const moved = clamp(Math.abs(t - poseT), 0, 0.05);
+  poseT = t;
   const cp = state.cp;
   const k = cp.stepIndexAt(Math.max(0, t));
   const inPlay = t <= cp.total;
@@ -630,7 +710,7 @@ function applyState(t, dt) {
     if (scr && scr.face) heading = Math.atan2(scr.face.x - p.x, scr.face.z - p.z);
     posePlayer(players[id], {
       x: p.x, z: p.z, y: cp.jumpY(id, t), heading, speed, t: performance.now() / 1000, stance,
-      focus: inPlay && cp.focus[k].has(id), screenFace: scr ? scr.face : null, clock: t,
+      focus: inPlay && cp.focus[k].has(id), screenFace: scr ? scr.face : null, clock: t, moved,
     }, dt);
   }
   for (const d of DEF) {
@@ -656,30 +736,26 @@ function applyState(t, dt) {
     }
     posePlayer(pl, {
       x: p.x, z: p.z, y: 0, heading, speed, t: performance.now() / 1000,
-      stance: onBall || speed < 5 ? 'defend' : 'run', focus: false, screenFace: null, clock: t,
+      stance: onBall || speed < 5 ? 'defend' : 'run', focus: false, screenFace: null, clock: t, moved,
     }, dt);
   }
   for (const id of [...OFF, ...DEF]) players[id].label.visible = state.showLabels;
+  // 번호는 점프를 따라 올라가고, 점퍼를 던질 때는 머리 위의 공을 가리지 않게 조금 더 올린다 (림 앞 덩크·레이업은 백보드와 겹치므로 그대로)
+  for (const id of OFF) {
+    const next = holder === id && cp.shootingAt(id, t) ? cp.bsegs[cp.bsegs.indexOf(bseg) + 1] : null;
+    const y = LABEL_Y + cp.jumpY(id, t) + (next?.kind === 'jumper' ? 1.4 : 0);
+    players[id].label.position.y += (y - players[id].label.position.y) * Math.min(1, dt * 14);
+  }
 
   // 공
   if (holder) {
-    const p = players[holder];
-    const jy = cp.jumpY(holder, t);
-    if (cp.shootingAt(holder, t)) {
-      const fx = Math.sin(p.heading), fz = Math.cos(p.heading);
-      ball.position.set(p.root.position.x + fx * 0.5, 7.7 + jy, p.root.position.z + fz * 0.5);
-    } else if (speeds[holder] > 2.5) {
-      const hp = handPoint(p);
-      ball.position.set(hp.x, 0.39 + 2.55 * Math.abs(Math.cos((Math.PI * t) / 0.5)), hp.z);
-      ball.rotation.x += dt * 6;
-    } else {
-      const fx = Math.sin(p.heading), fz = Math.cos(p.heading);
-      ball.position.set(p.root.position.x + fx * 1.0, 4.35 + jy, p.root.position.z + fz * 1.0);
-    }
+    heldBall(holder, t, speeds[holder], bseg);
+    if (speeds[holder] > 2.5) ball.rotation.x += moved * 6;
   } else {
     ball.position.set(air.x, air.y, air.z);
-    ball.rotation.x -= dt * (bseg.type === 'shot' ? 14 : 8);
+    ball.rotation.x -= moved * (bseg.type === 'shot' ? 14 : 8);
   }
+  ball.position.y = Math.max(ball.position.y, BALL_R);
 
   // 그물 흔들림
   if (court) {
@@ -708,7 +784,7 @@ function checkScore(prev, t) {
       el.innerHTML = `+${s.pts}<small>${label}</small>`;
       el.classList.add('show');
       clearTimeout(popTimer);
-      popTimer = setTimeout(() => el.classList.remove('show'), 1400);
+      popTimer = setTimeout(() => { el.classList.remove('show'); popTimer = setTimeout(() => { el.textContent = ''; }, 500); }, 1400);
     }
   }
 }
@@ -758,11 +834,19 @@ function updateUI() {
   } else if (state.waiting) {
     status = 'wait';
     text = tr('status.wait');
+  } else if (atEnd()) {
+    status = 'end';
+    text = tr(endKey());
   }
   if (status === 'hold' && !state.playing) { status = null; text = ''; bar = 0; }   // 멈춰 있는 동안에는 흐르지 않는 카운트다운을 보이지 않는다
   if (status !== ui.status) {
     $('#cap-status').hidden = !status;
     $('#cap-status').classList.toggle('wait', status === 'wait');
+    $('#cap-status').classList.toggle('end', status === 'end');
+    $('#caption').classList.toggle('at-end', status === 'end');
+    const label = $('#btn-skip span');
+    label.dataset.i18n = status === 'end' ? 'btn.replay' : 'btn.skip';
+    label.textContent = tr(label.dataset.i18n);
     ui.status = status;
   }
   if (text !== ui.statusText) { $('#cap-status-text').textContent = text; ui.statusText = text; }
@@ -941,7 +1025,8 @@ function bindUI() {
   bp.addEventListener('focusin', () => holdPrompt(true));
   bp.addEventListener('focusout', (e) => holdPrompt(bp.contains(e.relatedTarget) || bp.matches(':hover')));
   // 단축키 안내가 열리면 그 안으로 포커스를 옮긴다(닫으면 브라우저가 돌려준다)
-  $('#keys-pop').addEventListener('toggle', (e) => { if (e.newState === 'open') $('#keys-pop .round-btn')?.focus(); });
+  let keysOpen = false;
+  $('#keys-pop').addEventListener('toggle', (e) => { keysOpen = e.newState === 'open'; if (keysOpen) $('#keys-pop .round-btn')?.focus(); });
   // 안내 창은 배경을 어둡게 덮으므로 Tab이 뒤쪽 페이지로 빠지지 않게 한다 (안에 있는 버튼은 닫기 하나)
   $('#keys-pop').addEventListener('keydown', (e) => { if (e.key === 'Tab') { e.preventDefault(); $('#keys-pop .round-btn')?.focus(); } });
   // 화면 높이가 낮은 노트북: 재생 설정 줄을 버튼 뒤로 접는다
@@ -953,8 +1038,17 @@ function bindUI() {
   // 건너뛰기 링크: 재생 버튼으로 바로
   $('.skip-link')?.addEventListener('click', (e) => { e.preventDefault(); $('#btn-play').focus(); });
 
+  // 마우스로 누른 버튼에 포커스가 남아 있어도 Space는 재생/일시정지다. 키를 뗄 때 그 버튼이 눌리지 않게 한다
+  window.addEventListener('keyup', (e) => {
+    if (e.key === ' ' && e.target.closest?.('button') && !keyBelongsToTarget(e.target, ' ', focusFromPointer)) e.preventDefault();
+  });
   window.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const item = e.target.closest?.('.play-item');
+    const upDown = e.key === 'ArrowUp' || e.key === 'ArrowDown';
+    // 단축키 안내나 목록 시트가 떠 있으면 뒤쪽 화면을 조작하지 않는다
+    if (keysOpen && e.key !== '?') return;
+    if (sheet.open && !(upDown && item)) return;
     // 분기 선택지와 읽기 탭 안에서는 화살표가 버튼 사이를 옮겨 다닌다(작전이 바뀌지 않게).
     // 선택지는 ←/→/↑/↓ 모두, 읽기 탭은 ↑/↓만 (←/→는 그대로 이전·다음 단계)
     const group = typeof e.target?.closest === 'function' && e.target.closest('#branch-prompt .bp-options, #read-tabs');
@@ -963,18 +1057,31 @@ function bindUI() {
       const j = roveIndex(bs.length, bs.indexOf(e.target.closest('button')), e.key, group.id !== 'read-tabs');
       if (j >= 0) { e.preventDefault(); bs[j].focus(); return; }
     }
-    if (keyBelongsToTarget(e.target, e.key)) return;
+    // 캡션의 '바로 재생 Enter'는 재생 버튼에 포커스가 있을 때도 그대로 통한다 (재생 버튼을 눌러 멈추는 대신)
+    if (e.key === 'Enter' && e.target.id === 'btn-play' && state.hold && state.playing) { e.preventDefault(); skipWait(); return; }
+    if (keyBelongsToTarget(e.target, e.key, focusFromPointer)) return;
+    // 타임라인(슬라이더)에서는 ↑/↓도 단계를, Home/End는 처음과 끝을 오간다
+    if (e.target === $('#timeline') && (upDown || e.key === 'Home' || e.key === 'End')) {
+      e.preventDefault();
+      if (e.key === 'ArrowUp') nextStep();
+      else if (e.key === 'ArrowDown') prevStep();
+      else if (e.key === 'Home') seekStep(0);
+      else { closePrompt(); state.t = state.cp.end; state.playing = false; state.hold = null; state.waiting = false; syncPlayBtn(); }
+      return;
+    }
     const cams = ['coach', 'broadcast', 'top', 'baseline', 'follow'];
     if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
     else if (e.key === 'Enter') { e.preventDefault(); skipWait(); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); prevStep(); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); nextStep(); }
-    else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    else if (upDown) {
+      // 작전 넘기기는 목록의 작전이나 빈 곳(또는 마우스로 누른 버튼)에서만. 키보드로 다른 버튼에 있거나,
+      // 목록이 옆에 없는 좁은 화면(확대 포함)에서는 ↑/↓가 페이지를 스크롤한다
+      const free = !e.target.closest || e.target === document.body || e.target === document.documentElement || focusFromPointer;
+      if (!item && (mobileMQ.matches || !free)) return;
       e.preventDefault();
-      // 목록의 작전에 포커스가 있었으면 포커스도 새 작전으로 따라간다
-      const fromList = !!e.target.closest?.('.play-item');
       stepPlay(e.key === 'ArrowUp' ? -1 : 1);
-      if (fromList) library.focusActive();
+      if (item) library.focusActive();   // 목록에 포커스가 있었으면 포커스도 새 작전으로 따라간다
     }
     else if (e.key === 'r' || e.key === 'R') restart();
     else if (e.key === 'd' || e.key === 'D') $('#tg-def').click();
@@ -986,13 +1093,20 @@ function bindUI() {
     else if (cams[+e.key - 1]) setCam(cams[+e.key - 1]);
   });
 
-  window.addEventListener('hashchange', () => {
-    const raw = location.hash.slice(1);
+  // 주소가 바뀌면(직접 고침, 뒤로·앞으로 가기) 그 작전과 읽기를 연다. 카메라와 언어는 지금 것을 그대로 주소에 맞춘다
+  const openFromUrl = () => {
+    const raw = location.hash.slice(1), read = new URLSearchParams(location.search).get('read');
     const i = PLAYS.findIndex((p) => p.id === raw.toLowerCase());
     if (i < 0) { history.replaceState(null, '', `${location.pathname}${location.search}#${PLAYS[state.idx].id}`); return; }
     if (raw !== PLAYS[i].id) history.replaceState(null, '', `${location.pathname}${location.search}#${PLAYS[i].id}`);
-    if (i !== state.idx) selectPlay(i, true);
-  });
+    if (i === state.idx) return;
+    selectPlay(i, true);
+    if (read && readIds(curPlay()).slice(1).includes(read)) selectRead(read);
+    setParam('cam', rig.mode === 'coach' ? null : rig.mode);
+    if (new URLSearchParams(location.search).has('lang')) setParam('lang', getLang());
+  };
+  window.addEventListener('hashchange', openFromUrl);
+  window.addEventListener('popstate', openFromUrl);
 
   new ResizeObserver(() => {
     const w = viewport.clientWidth, h = viewport.clientHeight;
@@ -1005,7 +1119,7 @@ function bindUI() {
     rig.refit();
   }).observe(viewport);
   let capW = 0;
-  new ResizeObserver(() => { const w = $('#caption').offsetWidth; if (w && w !== capW) { capW = w; fitCaption(); } }).observe($('#caption'));
+  new ResizeObserver(() => { const w = $('#caption').offsetWidth; if (w && w !== capW) { capW = w; fitCaption(); fitTimeline(); } }).observe($('#caption'));
   desktopMQ.addEventListener('change', fitCaption);
 }
 
@@ -1044,6 +1158,20 @@ function advance(dt) {
   }
 }
 
+// 슛이나 림으로 띄운 패스가 날아가는 중 (공 추적 카메라용)
+const ballAtRim = (t) => { const s = state.cp.ballSegAt(t); return s.type === 'shot' || s.type === 'drop' || s.kind === 'lob'; };
+
+// 그림자 맵은 무언가 움직였을 때만 다시 그린다. 멈춘 화면에서 매 프레임 그리면 휴대폰 배터리만 쓴다.
+// 자세 전환(방향 돌리기)이 끝날 때까지 0.7초는 더 그린다
+renderer.shadowMap.autoUpdate = false;
+const drawn = { t: -1, cp: null, def: null, mode: null, at: 0 };
+renderer.domElement.addEventListener('webglcontextrestored', () => { drawn.t = -1; });   // 새 컨텍스트에는 그림자 맵이 비어 있다
+function refreshShadows(now) {
+  const t = viewT();
+  if (t !== drawn.t || state.cp !== drawn.cp || state.showDef !== drawn.def || rig.mode !== drawn.mode) Object.assign(drawn, { t, cp: state.cp, def: state.showDef, mode: rig.mode, at: now });
+  if (now - drawn.at < 700) renderer.shadowMap.needsUpdate = true;
+}
+
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000);
@@ -1055,8 +1183,9 @@ function frame(now) {
   const pr = Math.min(devicePixelRatio, 2);
   if (pr !== renderer.getPixelRatio()) { renderer.setPixelRatio(pr); renderer.setSize(viewport.clientWidth, viewport.clientHeight, false); }
   applyState(viewT(), dt);
-  rig.update(dt, ball.position);
+  rig.update(dt, ball.position, ballAtRim(viewT()));
   sizeLabels();
+  refreshShadows(now);
   renderer.render(scene, camera);
   updateUI();
 }
@@ -1064,18 +1193,24 @@ function frame(now) {
 // 번호 라벨은 멀어도(전술판, 휴대폰) 화면에서 일정 크기보다 작아지지 않게 키운다.
 // 전술판에서는 번호를 읽는 것이 목적이라 크게, 비스듬한 카메라에서는 겹치지 않게 조금 작게 둔다
 const LABEL_MIN_PX = { top: 20, other: 16 };
+const BALL_MIN_PX = 9;   // 공은 화면에서 이만큼은 되게 (1.6배까지만)
 const labelPos = new THREE.Vector3();
 function sizeLabels() {
   const h = renderer.domElement.clientHeight;
   if (!h) return;
   const perPx = (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / h;
   const minPx = rig.mode === 'top' ? LABEL_MIN_PX.top : LABEL_MIN_PX.other;
+  ball.scale.setScalar(clamp((BALL_MIN_PX * perPx * ball.position.distanceTo(camera.position)) / (2 * BALL_R), 1, 1.6));
+  const seg = state.cp.ballSegAt(viewT()), holder = seg.type === 'hold' ? seg.who : null;
+  halo.visible = false;
   for (const id of [...OFF, ...DEF]) {
     const l = players[id]?.label;
     if (!l?.visible) continue;
     l.getWorldPosition(labelPos);
     const s = Math.max(LABEL_SIZE, minPx * perPx * labelPos.distanceTo(camera.position));
     l.scale.set(s, s, 1);
+    l.renderOrder = id === holder ? 22 : 20;
+    if (id === holder) { halo.visible = true; halo.position.copy(labelPos); halo.scale.set(s * 1.36, s * 1.36, 1); }
   }
 }
 
@@ -1146,7 +1281,7 @@ async function init() {
   const fromHash = PLAYS.findIndex((p) => p.id === hashId);
   // 모르는 작전이면 첫 작전으로 열고, 그 작전을 위한 ?t=는 쓰지 않는다
   const linkOk = !hashId || fromHash >= 0;
-  selectPlay(fromHash >= 0 ? fromHash : 0, false, true);
+  selectPlay(fromHash >= 0 ? fromHash : 0, false, { fromLink: true });
   // ?read=switch: 처음부터 그 읽기로 연다 (모르는 id면 기본)
   const read0 = params.get('read');
   if (read0 && readIds(curPlay()).slice(1).includes(read0)) selectRead(read0);
@@ -1161,7 +1296,9 @@ async function init() {
   window.__playbook = {
     state, rig, camera, notation, selectPlay, selectRead, setCam, advance, readTime, toggleTheme,
     renderNow(frames = 12) {
-      for (let i = 0; i < frames; i++) { applyState(state.t, 1 / 30); rig.update(1 / 30, ball.position); }
+      for (let i = 0; i < frames; i++) { applyState(state.t, 1 / 30); rig.update(1 / 30, ball.position, ballAtRim(state.t)); }
+      sizeLabels();
+      renderer.shadowMap.needsUpdate = true;
       renderer.render(scene, camera);
       updateUI();
     },

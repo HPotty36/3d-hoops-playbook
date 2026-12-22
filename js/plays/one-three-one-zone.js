@@ -48,7 +48,7 @@ export default {
       { title: 'Corner trap', text: '[1] passes to [3] in the left corner, and the trap moves with the ball: [x4] closes out from the baseline and [x2] traps from above. [x5] sits in front of the block, [x1] drops to the elbow, and [x3] sinks to the front of the rim.' },
       { title: 'Back to the wing', text: '[3] gets the ball back to [1] on the wing, and [x2] and [x1] set the trap again. The whole zone is leaning to the left.' },
       { title: 'Out of the trap', text: '[5] flashes up to the top, and [1] gets the ball out of the trap to [5]. [x1] has to leave the trap to come back to the ball, and [x4] goes back to the front of the rim.' },
-      { title: 'Corner three', text: '[5] throws it over the top to [4] in the right corner. [x4] is the only defender who guards the corners, and it has to run from under the rim to the far corner. [4] fires the three first.' },
+      { title: 'Corner three', text: '[5] throws it over the top to [4] in the right corner. [x4] is the only defender who guards the corners and has to run from under the rim to the far corner. [4] fires the three first.' },
     ],
     reads: {
       prompt: 'Where does the offense attack this zone?',

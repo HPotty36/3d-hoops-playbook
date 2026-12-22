@@ -100,3 +100,15 @@ test("'and' and '&' both find a name written with '&'", () => {
   assert.deepEqual(ids(filterPlays(plays, 'and', 0)), ['amp']);
   assert.deepEqual(ids(filterPlays(plays, '&', 0)), ['amp']);
 });
+
+// 읽기 이름과 팬이 흔히 쓰는 말로도 찾는다. 읽기 이름은 낱말 첫머리만 맞춘다
+test('search finds plays by their read names and by common words', async () => {
+  const { SECTIONS } = await import('../js/plays/index.js');
+  const terms = categoryTerms(SECTIONS, labelsFor);
+  const find = (q) => ids(filterPlays(PLAYS, q, 0, terms));
+  assert.ok(find('blitz').includes('pick-and-roll') && find('블리츠').includes('pick-and-roll'));
+  for (const q of ['alley oop', '앨리웁']) assert.ok(find(q).includes('back-screen-lob'), q);
+  for (const q of ['transition', 'fast break', '속공']) assert.deepEqual(find(q).sort(), PLAYS.filter((p) => p.category === 'early').map((p) => p.id).sort(), q);
+  for (const q of ['buzzer', '버저비터']) assert.ok(find(q).includes('last-shot'), q);
+  assert.deepEqual(find('라인').filter((id) => id === 'hammer'), [], "'라인' does not match inside a read name");
+});

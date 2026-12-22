@@ -14,10 +14,12 @@ const COLORS = {
 export const SCENE_THEMES = {
   dark: {
     bg: '#1c1a18', apron: '#2a2622', outer: '#1c1a18',
+    board: '#ffffff', net: '#ffffff',
     ink: 'rgba(241, 236, 229, 1)', inkSoft: 'rgba(241, 236, 229, 0.62)',
   },
   light: {
     bg: '#e4e1dc', apron: '#bdb7af', outer: '#b6b0a8', edge: 'rgba(42, 39, 36, 0.55)',
+    board: '#4a4744', net: '#7a756e',   // 밝은 배경에서 흰 백보드 테와 그물이 사라지지 않게
     ink: 'rgba(42, 39, 36, 0.92)', inkSoft: 'rgba(42, 39, 36, 0.58)',
   },
 };
@@ -193,6 +195,8 @@ export function buildCourt(scene, renderer, { hiRes = true, theme = 'dark' } = {
   scene.add(outer);
 
   // 테마가 바뀌면 바닥 텍스처(에이프런·글자 색)를 다시 그리고 바깥 바닥 색을 맞춘다
+  const { setTheme: setHoop, ...hoopParts } = buildHoop(scene);
+  setHoop(SCENE_THEMES[theme]);
   let current = theme;
   const setTheme = (next) => {
     if (next === current || !SCENE_THEMES[next]) return;
@@ -200,9 +204,10 @@ export function buildCourt(scene, renderer, { hiRes = true, theme = 'dark' } = {
     tex.image = drawCourt(size, next);
     tex.needsUpdate = true;
     outer.material.color.set(SCENE_THEMES[next].outer);
+    setHoop(SCENE_THEMES[next]);
   };
 
-  return { floor, setTheme, ...buildHoop(scene) };
+  return { floor, setTheme, ...hoopParts };
 }
 
 function buildHoop(scene) {
@@ -282,5 +287,6 @@ function buildHoop(scene) {
     }
     post.castShadow = base.castShadow = !on;
   };
-  return { rim, net, hoop, fadeSupport };
+  const setTheme = (tc) => { white.color.set(tc.board); net.material.color.set(tc.net); };
+  return { rim, net, hoop, fadeSupport, setTheme };
 }

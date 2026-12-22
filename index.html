@@ -121,7 +121,7 @@
       <header class="toolbar">
         <div class="play-head">
           <p id="hud-cat" class="play-meta"></p>
-          <h2><button id="btn-library" class="title-btn" type="button" data-i18n-title="lib.open"><span id="hud-title"></span><svg class="chev" aria-hidden="true"><use href="#i-chevron" /></svg></button></h2>
+          <h1><button id="btn-library" class="title-btn" type="button" data-i18n-title="lib.open"><span id="hud-title"></span><svg class="chev" aria-hidden="true"><use href="#i-chevron" /></svg></button></h1>
           <!-- 특수 상황 작전의 중계식 스코어 버그: 쿼터 · 남은 시간 · 공격 – 수비 점수 · 샷 클락 -->
           <p id="score-bug" class="score-bug" hidden>
             <span class="sb-vis" aria-hidden="true"><span id="sb-period"></span><i>·</i><span id="sb-clock" class="sb-clock"></span><i>·</i><b id="sb-o" class="sb-o"></b><i>–</i><b id="sb-d" class="sb-d"></b><span id="sb-shot" class="sb-shot" hidden></span></span>
@@ -155,7 +155,7 @@
         <div class="cap-top">
           <span id="cap-step" class="cap-step"></span>
           <strong id="cap-title"></strong>
-          <div id="cap-status" class="cap-status" hidden>
+          <div id="cap-status" class="cap-status" aria-live="off" hidden>
             <svg class="cap-ring" viewBox="0 0 20 20" aria-hidden="true">
               <circle cx="10" cy="10" r="8" />
               <circle id="cap-ring-fill" cx="10" cy="10" r="8" transform="rotate(-90 10 10)" />
@@ -227,26 +227,27 @@
         <span><svg viewBox="0 0 26 10"><path d="M2 5h22" stroke="#fb923c" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="4 4"/></svg><span data-i18n="lg.pass"></span></span>
         <span><svg viewBox="0 0 26 10"><path d="M2 5h20" stroke="#67e8f9" stroke-width="2.2" stroke-linecap="round"/><path d="M23 1v8" stroke="#67e8f9" stroke-width="2.6" stroke-linecap="round"/></svg><span data-i18n="lg.screen"></span></span>
         <span><svg viewBox="0 0 26 10"><path d="M2 5h22" stroke="#fb7185" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 4.5"/></svg><span data-i18n="lg.shot"></span></span>
+        <span data-handoff-only hidden><svg viewBox="0 0 26 10"><path d="M10 1v8M16 1v8" stroke="#fb923c" stroke-width="2.6" stroke-linecap="round"/></svg><span data-i18n="lg.handoff"></span></span>
         <span data-zone-only hidden><svg viewBox="0 0 26 10"><path d="M2 8L8 2h10l6 6" fill="none" stroke="#3a6fd8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="lg.zone"></span></span>
       </div>
       <div class="block">
-        <h3 data-i18n="h.when"></h3>
+        <h2 data-i18n="h.when"></h2>
         <p id="info-when"></p>
       </div>
       <div class="block">
-        <h3 data-i18n="h.steps"></h3>
+        <h2 data-i18n="h.steps"></h2>
         <ol id="info-steps"></ol>
       </div>
       <div class="block">
-        <h3 data-i18n="h.keys"></h3>
+        <h2 data-i18n="h.keys"></h2>
         <ul id="info-keys" class="bullets"></ul>
       </div>
       <div class="block">
-        <h3 id="h-counters" data-i18n="h.counters"></h3>
+        <h2 id="h-counters" data-i18n="h.counters"></h2>
         <dl id="info-counters" class="counters"></dl>
       </div>
       <div class="block">
-        <h3 data-i18n="h.famous"></h3>
+        <h2 data-i18n="h.famous"></h2>
         <p id="info-famous"></p>
       </div>
       <p class="disclaimer" data-i18n="disclaimer"></p>
@@ -259,7 +260,7 @@
   <dialog id="library-sheet" class="sheet" data-i18n-aria="aria.plays">
     <div class="sheet-inner">
       <div class="sheet-head">
-        <h3 data-i18n="aria.plays"></h3>
+        <h2 data-i18n="aria.plays"></h2>
         <button id="btn-sheet-close" class="round-btn" type="button" data-i18n-aria="keys.close"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
       </div>
       <div class="sheet-body"></div>
@@ -268,7 +269,7 @@
 
   <div id="keys-pop" class="keys-pop" popover data-i18n-aria="keys.title">
     <div class="keys-head">
-      <h3 data-i18n="keys.title"></h3>
+      <h2 data-i18n="keys.title"></h2>
       <button class="round-btn" type="button" popovertarget="keys-pop" popovertargetaction="hide" data-i18n-aria="keys.close"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
     </div>
     <dl class="keys-list">
