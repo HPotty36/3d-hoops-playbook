@@ -11,6 +11,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // 번호 배지의 기본 크기 (ft). 배지는 텍스처를 가득 채운다
 export const LABEL_SIZE = 1.65;
+export const LABEL_Y = 8.3;
 
 function labelTexture(id) {
   const c = document.createElement('canvas');
@@ -122,7 +123,7 @@ export function createPlayer(id) {
   // 번호 라벨
   const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTexture(id), depthTest: false, transparent: true, toneMapped: false }));
   label.scale.set(LABEL_SIZE, LABEL_SIZE, 1);
-  label.position.y = 8.3;
+  label.position.y = LABEL_Y;
   label.renderOrder = 20;
   root.add(label);
 
@@ -150,7 +151,7 @@ export function posePlayer(p, s, dt) {
   p.root.rotation.y = p.heading;
 
   const run = clamp(s.speed / 15, 0, 1);
-  p.phase += dt * (6 + s.speed * 0.55);
+  p.phase += s.moved * (6 + s.speed * 0.55);   // 다리는 작전 시간이 흐른 만큼만: 멈춰 있는 동안 제자리에서 뛰지 않는다
   const sw = Math.sin(p.phase);
   let crouch = 0;
 
@@ -171,7 +172,7 @@ export function posePlayer(p, s, dt) {
   } else if (s.stance === 'shoot') {
     p.armL.rotation.set(-2.75, 0, -0.15); p.armR.rotation.set(-2.85, 0, 0.15);
   } else if (s.stance === 'hold') {
-    p.armL.rotation.set(-0.95, 0, -0.35); p.armR.rotation.set(-0.95, 0, 0.35);
+    p.armL.rotation.set(-0.75, 0, -0.17); p.armR.rotation.set(-0.75, 0, 0.17);   // 두 손이 공 양옆에 닿는 각도 (main.js의 heldBall)
   } else if (s.stance === 'dribble') {
     p.armR.rotation.set(-0.55 + Math.abs(Math.sin(s.clock * Math.PI / 0.5)) * 0.25, 0, -0.25);
   }
@@ -205,9 +206,31 @@ export function handPoint(p, side = 1) {
   const h = p.heading;
   const fx = Math.sin(h), fz = Math.cos(h);
   const rx = -fz * side, rz = fx * side; // 오른쪽 = 로컬 -x
-  return { x: p.root.position.x + fx * 0.75 + rx * 1.0, z: p.root.position.z + fz * 0.75 + rz * 1.0, fx, fz };
+  return { x: p.root.position.x + fx * 1.1 + rx * 1.5, z: p.root.position.z + fz * 1.1 + rz * 1.5, fx, fz };
 }
 
+// 공을 가진 선수의 번호 뒤에 까는 밝은 원. 등에 가려 공이 보이지 않을 때도 누가 공을 가졌는지 알 수 있다
+export function createHalo() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff6e6';
+  g.strokeStyle = '#1d1b19';
+  g.lineWidth = 5;
+  g.beginPath();
+  g.arc(64, 64, 60, 0, Math.PI * 2);
+  g.fill();
+  g.stroke();
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, toneMapped: false }));
+  halo.renderOrder = 21;   // 다른 번호(20) 위, 공 가진 선수의 번호(22) 아래
+  halo.visible = false;
+  return halo;
+}
+
+// 실제 공(반지름 0.39ft)보다 조금 크게 그린다. 코트 전체를 담는 카메라에서는 실제 크기의 공이 몇 픽셀밖에 되지 않는다
+export const BALL_R = 0.52;
 export function createBall() {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 256;
@@ -238,9 +261,11 @@ export function createBall() {
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   const ball = new THREE.Mesh(
-    new THREE.SphereGeometry(0.39, 32, 20),
+    new THREE.SphereGeometry(BALL_R, 32, 20),
     new THREE.MeshStandardMaterial({ map: tex, roughness: 0.75 })
   );
   ball.castShadow = true;
+  // 나무 바닥과 주황 유니폼 위에서도 떨어져 보이게 어두운 테두리를 두른다
+  ball.add(new THREE.Mesh(new THREE.SphereGeometry(BALL_R * 1.13, 24, 16), new THREE.MeshBasicMaterial({ color: 0x1d1206, side: THREE.BackSide, toneMapped: false })));
   return ball;
 }

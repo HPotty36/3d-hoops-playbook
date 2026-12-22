@@ -4,7 +4,7 @@ export default {
   name: '백스크린 롭',
   category: 'blob',
   difficulty: 3,
-  aliases: ['BLOB lob', 'lob play', '롭 패스'],
+  aliases: ['BLOB lob', 'lob play', 'alley-oop', '롭 패스', '앨리웁'],
   situation: { period: 4, clock: 108, shotClock: 14, score: [99, 101] },
   summary:
     '탑에 선 [3]을 위해 [5]가 올라와 **백스크린**을 걸고, 림으로 달려드는 [3]에게 인바운더가 공을 높이 띄워 주는(**앨리웁**) 베이스라인 인바운드 작전입니다. 막판에 한 번에 동점을 노릴 때 자주 나옵니다.',

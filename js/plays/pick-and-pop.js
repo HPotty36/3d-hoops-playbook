@@ -1,14 +1,14 @@
-// 픽 앤 팝 (Pick and Pop)
+// 픽앤팝 (Pick and Pop)
 export default {
   id: 'pick-and-pop',
-  name: '픽 앤 팝',
+  name: '픽앤팝',
   category: 'onball',
   difficulty: 1,
-  aliases: ['PnP', 'pop', '픽앤팝'],
+  aliases: ['PnP', 'pop', 'pick n pop'],
   summary:
     '픽앤롤의 변형입니다. 스크리너가 림으로 굴러가는 대신 3점 라인 밖으로 빠져서 슈팅 찬스를 노립니다. 슛이 좋은 빅맨(스트레치 4·5번)이 수비 빅맨을 페인트 밖으로 끌어내는 작전입니다.',
   when:
-    '상대 빅맨이 드롭이나 헤지로 볼 핸들러를 막으러 나오는데, 우리 빅맨은 3점을 쏠 수 있을 때 씁니다.',
+    '상대 빅맨이 드롭으로 물러서거나 헤지로 튀어나와 스크리너를 놓아주는데, 우리 빅맨은 3점을 쏠 수 있을 때 씁니다.',
   keys: [
     '스크리너가 3점을 쏠 수 있어야 성립합니다. 수비 빅맨을 림에서 떼어내는 것 자체가 목적입니다.',
     '팝 위치는 핸들러가 가는 방향의 반대쪽이나 탑처럼 패스 각도가 열리는 곳입니다.',
@@ -28,7 +28,7 @@ export default {
     summary:
       'A pick-and-roll variation. Instead of rolling to the rim, the screener pops out beyond the three-point line for a shot. It lets a big who can shoot (a stretch 4 or 5) drag the opposing big out of the paint.',
     when:
-      'When the opposing big steps up to the ball in drop or hedge coverage and your big can make threes.',
+      'When the opposing big leaves the screener, by sinking back in drop or jumping out in a hedge, and your big can make threes.',
     keys: [
       'It only works if the screener can shoot. Pulling the defending big away from the rim is the whole point.',
       'Pop to the side opposite the handler\'s drive, or to the top, where the passing lane opens.',
@@ -49,7 +49,7 @@ export default {
     ],
     reads: {
       prompt: 'How does the defense handle [4], the shooting screener?',
-      base: { label: 'Hedge', why: 'When the big follows the ball, the screener is left open. Kick it back to the shooter who popped beyond the arc.' },
+      base: { label: 'Hedge', desc: '[x4] jumps out from the screen to stop the ball handler.', why: 'When the big follows the ball, the screener is left open. Kick it back to the shooter who popped beyond the arc.' },
       options: [
         {
           label: 'Switch', why: 'The switch takes away the three but puts a big in front of the handler. Attack that one-on-one.',
@@ -123,7 +123,7 @@ export default {
   reads: {
     at: 1,
     prompt: '수비는 슈터 스크리너 [4]를 어떻게 막을까요?',
-    base: { id: 'hedge', label: '헤지', why: '빅맨이 공을 막으러 따라 나오면 스크리너가 비어 있습니다. 3점 라인 밖으로 팝한 슈터에게 되돌려 줍니다.' },
+    base: { id: 'hedge', label: '헤지', desc: '[x4]가 스크린에서 튀어나와 볼 핸들러를 막습니다.', why: '빅맨이 공을 막으러 따라 나오면 스크리너가 비어 있습니다. 3점 라인 밖으로 팝한 슈터에게 되돌려 줍니다.' },
     options: [
       {
         id: 'switch',

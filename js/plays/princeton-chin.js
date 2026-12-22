@@ -4,7 +4,7 @@ export default {
   name: '프린스턴 친',
   category: 'system',
   difficulty: 3,
-  aliases: ['chin', 'chin cut', 'chin series', '친 컷'],
+  aliases: ['chin', 'chin cut', 'chin series', 'backdoor', '친 컷', '백도어'],
   summary:
     '두 가드가 슬롯에, 두 포워드가 윙에, 센터가 하이포스트에 서는 **2-2-1** 대형에서 시작합니다. 슬롯끼리 패스한 [1]이 하이포스트 [5]의 백스크린을 타고 림으로 컷하고(**친 컷**), 막히면 [5]가 이어서 플레어 스크린을 겁니다. 패스와 컷, 백도어를 끊임없이 이어 가는 모션 오펜스의 대표 동작입니다.',
   when:

@@ -49,7 +49,7 @@ export default {
     ],
     reads: {
       prompt: 'How does the defense handle [2] running through the doors?',
-      base: { label: 'Chase through', why: 'Chasing right behind runs straight into the closing doors. Catch and shoot the moment you are through.' },
+      base: { label: 'Chase through', desc: '[x2] chases right behind the shooter, straight through the doors.', why: 'Chasing right behind runs straight into the closing doors. Catch and shoot the moment you are through.' },
       options: [
         {
           label: 'Go around the doors', why: 'If the defender is already waiting at the top, the rim behind the shooter is open. Change direction and cut to it.',
@@ -125,7 +125,7 @@ export default {
   reads: {
     at: 1,
     prompt: '수비는 문을 통과하는 [2]를 어떻게 막을까요?',
-    base: { id: 'chase', label: '뒤따라가기', why: '바로 뒤를 쫓으면 닫히는 문에 그대로 막힙니다. 문을 통과하자마자 받아서 던집니다.' },
+    base: { id: 'chase', label: '뒤따라가기', desc: '[x2]가 슈터 바로 뒤를 쫓아 문 사이로 따라 들어옵니다.', why: '바로 뒤를 쫓으면 닫히는 문에 그대로 막힙니다. 문을 통과하자마자 받아서 던집니다.' },
     options: [
       {
         id: 'go-around',

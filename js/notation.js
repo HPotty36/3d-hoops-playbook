@@ -9,6 +9,7 @@ const COLORS = {
 };
 const W = 0.3;          // 선 두께(ft)
 const Y = 0.055;
+const MIN_MOVE = 2.5;   // 이보다 짧은 컷·드리블은 그리지 않는다 (ft)
 
 const sub = (a, b) => ({ x: a.x - b.x, z: a.z - b.z });
 const len = (a) => Math.hypot(a.x, a.z);
@@ -149,7 +150,13 @@ function buildNote(note, grow) {
     B.strip(ring, w);
     return B.geometry();
   }
-  const isPass = k === 'pass' || k === 'handoff';
+  if (k === 'handoff') {
+    // 핸드오프: 건네주는 자리에 짧은 두 줄 (작전판에서 쓰는 표기). 두 선수가 붙어 있어 화살표는 그릴 자리가 없다
+    const a = note.pts[0], b = note.pts[note.pts.length - 1], d = unit(sub(b, a));
+    for (const s of [-0.38, 0.38]) B.bar({ x: (a.x + b.x) / 2 + d.x * s, z: (a.z + b.z) / 2 + d.z * s }, d, 1.9 + grow, w);
+    return B.geometry();
+  }
+  const isPass = k === 'pass';
   const startTrim = isPass ? 1.3 : 0.2;
   const endTrim = k === 'screen' ? 0.15 : isPass ? 1.5 : 1.25;
   const p = trim(note.pts, startTrim, endTrim);
@@ -229,6 +236,8 @@ export class Notation {
     this.steps = cp.notes.map((list) => {
       const meshes = [];
       for (const note of list) {
+        // 제자리걸음 같은 짧은 이동은 화살촉만 발밑에 남으므로 그리지 않는다
+        if ((note.kind === 'cut' || note.kind === 'dribble') && pathLength(note.pts) < MIN_MOVE) continue;
         const outline = new THREE.Mesh(buildNote(note, 0.22),
           new THREE.MeshBasicMaterial({ color: 0x05070a, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
         outline.renderOrder = 5;
@@ -251,13 +260,14 @@ export class Notation {
     const cur = cp.stepIndexAt(Math.max(0, t));
     if (cur !== this.cur) { this.cur = cur; this.fade = 0; } else this.fade += dt;
     this.steps.forEach((s, k) => {
-      let a;
-      if (k < cur) a = 0.28;
+      // 바로 앞 단계만 흐린 자국으로 남긴다. 더 오래된 것까지 남기면 바닥이 지저분해져 지금 동선이 묻힌다
+      let a = 0;
+      if (k === cur - 1) a = 0.22;
       else if (k === cur) a = Math.min(1, 0.15 + this.fade / 0.35);
-      else a = 0;
       for (const m of s.meshes) {
-        m.material.opacity = a * m.userData.base;
-        m.visible = a > 0.01;
+        const past = k < cur && m.userData.base < 1;   // 흐린 자국에는 어두운 테두리를 두르지 않는다
+        m.material.opacity = past ? 0 : a * m.userData.base;
+        m.visible = m.material.opacity > 0.01;
       }
     });
   }

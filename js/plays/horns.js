@@ -50,7 +50,7 @@ export default {
     ],
     reads: {
       prompt: 'How does the defense play horns?',
-      base: { label: 'Big helps', why: 'If the other big\'s defender drops to help on the roller, the big who lifted to the top is open. Connect the two bigs with a high-low.' },
+      base: { label: 'Big helps', desc: '[x4], guarding the other big, drops into the paint to help on the roller.', why: 'If the other big\'s defender drops to help on the roller, the big who lifted to the top is open. Connect the two bigs with a high-low.' },
       options: [
         {
           label: 'Switch', why: 'A switch leaves a small defender on a big. Pin the defender behind on the roll and catch it at the rim.',
@@ -136,7 +136,7 @@ export default {
   reads: {
     at: 1,
     prompt: '수비는 혼즈를 어떻게 막을까요?',
-    base: { id: 'help', label: '빅맨 도움', why: '다른 빅맨의 수비가 롤맨을 도우러 내려가면 탑으로 올라간 빅맨이 빕니다. 하이-로우로 두 빅맨을 잇습니다.' },
+    base: { id: 'help', label: '빅맨 도움', desc: '반대쪽 빅맨을 막던 [x4]가 페인트로 내려가 롤맨을 돕습니다.', why: '다른 빅맨의 수비가 롤맨을 도우러 내려가면 탑으로 올라간 빅맨이 빕니다. 하이-로우로 두 빅맨을 잇습니다.' },
     options: [
       {
         id: 'switch',

@@ -4,7 +4,7 @@ export default {
   name: '해머',
   category: 'motion',
   difficulty: 2,
-  aliases: ['hammer screen', 'baseline drive', '해머 스크린'],
+  aliases: ['hammer screen', 'baseline drive', 'corner three', '해머 스크린', '코너 3점'],
   summary:
     '한쪽에서 베이스라인 돌파로 수비를 림 쪽으로 모은 뒤, 반대편에서 도움 수비하러 들어온 수비수의 등 뒤에 **해머 스크린**을 걸어 코너의 슈터를 완전히 비워 놓는 작전입니다. 돌파 후 킥아웃의 교과서입니다.',
   when:
@@ -49,7 +49,7 @@ export default {
     ],
     reads: {
       prompt: 'How does the defense handle the drive from [1]?',
-      base: { label: 'Help', why: 'When the weak-side defender helps on the drive, the corner behind opens, and the hammer screen blocks the way back.' },
+      base: { label: 'Help', desc: '[x2], on the weak side, sinks into the paint to help on the drive.', why: 'When the weak-side defender helps on the drive, the corner behind opens, and the hammer screen blocks the way back.' },
       options: [
         {
           label: 'No help', why: 'If nobody comes to help, the way stays open all the way to the rim. Just finish it.',
@@ -125,7 +125,7 @@ export default {
   reads: {
     at: 1,
     prompt: '수비는 [1]의 돌파를 어떻게 막을까요?',
-    base: { id: 'help', label: '도움 수비', why: '약한 쪽 수비가 돌파를 도우러 들어오면 그 뒤 코너가 빕니다. 해머 스크린이 돌아가는 길까지 막아 줍니다.' },
+    base: { id: 'help', label: '도움 수비', desc: '약한 쪽의 [x2]가 페인트로 내려와 돌파를 막습니다.', why: '약한 쪽 수비가 돌파를 도우러 들어오면 그 뒤 코너가 빕니다. 해머 스크린이 돌아가는 길까지 막아 줍니다.' },
     options: [
       {
         id: 'no-help',

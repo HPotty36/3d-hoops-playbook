@@ -45,7 +45,7 @@ export default {
       { title: 'Triangle and two', text: '[1] passes to [5] on the right wing. [x3] goes out to the ball, [x5] drops toward the short corner and [x4] slides across the lane. [x1] stays on [1] and [x2] stays on [2] on the left wing, away from the ball.' },
       { title: 'Ball back to the star', text: '[5] passes back to [1] at the top. The triangle resets: [x3] at the free-throw line, [x4] and [x5] at the blocks. [x1] guards [1]; the triangle does not come out.' },
       { title: 'Two-star screen', text: '[2] comes up from the left wing and sets a ball screen for [1]. Both chasers go with the ball: [x1] stays on [1] and [x2] jumps out to trap.' },
-      { title: 'Roll & finish', text: '[x3] steps up from the free-throw line to stop [1] coming off the screen, and the lane behind him is empty. [2] rolls down it, [1] passes over the trap, and [2] lays it in before [x4] can come over from the block.' },
+      { title: 'Roll & finish', text: '[x3] steps up from the free-throw line to stop [1] coming off the screen, and the lane behind is empty. [2] rolls down it, [1] passes over the trap, and [2] lays it in before [x4] can come over from the block.' },
     ],
     reads: {
       prompt: 'Where does the offense attack this zone?',

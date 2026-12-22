@@ -50,7 +50,7 @@ export default {
     ],
     reads: {
       prompt: 'How does the defense handle [2] cutting across the elbows?',
-      base: { label: 'Late chase', why: 'A defender who comes out late off two screens closes out hard. Use that momentum and drive inside.' },
+      base: { label: 'Late chase', desc: '[x2] ducks under the screens and comes out late.', why: 'A defender who comes out late off two screens closes out hard. Use that momentum and drive inside.' },
       options: [
         {
           label: 'Chase under', why: 'Shortcutting under the screens leaves the top open. Stop behind the screen at the top and shoot right away.',
@@ -132,7 +132,7 @@ export default {
   reads: {
     at: 1,
     prompt: '수비는 엘보를 가로지르는 [2]를 어떻게 막을까요?',
-    base: { id: 'late', label: '늦은 추격', why: '스크린 두 개에 걸려 늦게 달려 나오는 수비는 급하게 붙습니다. 그 힘을 역이용해 안으로 치고 들어갑니다.' },
+    base: { id: 'late', label: '늦은 추격', desc: '[x2]가 스크린을 피해 아래로 돌다가 늦게 달려 나옵니다.', why: '스크린 두 개에 걸려 늦게 달려 나오는 수비는 급하게 붙습니다. 그 힘을 역이용해 안으로 치고 들어갑니다.' },
     options: [
       {
         id: 'under',

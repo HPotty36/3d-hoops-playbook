@@ -4,7 +4,7 @@ export default {
   name: '사이드라인 롭',
   category: 'slob',
   difficulty: 2,
-  aliases: ['SLOB lob', 'sideline back screen', '사이드 롭'],
+  aliases: ['SLOB lob', 'sideline back screen', 'alley-oop', '사이드 롭', '앨리웁'],
   situation: { period: 3, clock: 52, shotClock: 14, score: [77, 79] },
   summary:
     '사이드라인에서 공을 넣을 때, 블록의 [5]가 올라와 엘보의 [2]에게 **백스크린**을 걸고, 림으로 달려드는 [2]에게 인바운더가 공을 높이 띄워 주는 작전입니다.',

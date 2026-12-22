@@ -5,7 +5,7 @@ export default {
   category: 'hybrid',
   difficulty: 2,
   defense: { zone: 'box', man: { d1: 'o2' } },
-  aliases: ['box and one', 'box 1', '박스원', '박스 앤 원'],
+  aliases: ['box and one', 'box and 1', 'box 1', '박스원', '박스 앤 원'],
   summary:
     '네 명은 네모(**박스**) 모양의 존을 서고, 한 명은 상대 에이스 한 명만 졸졸 따라다니며 막는 **혼합 수비**입니다. 에이스가 공을 잡지 못하게 하는 대신, 나머지 넷은 네 명이 지키는 존을 상대합니다.',
   when:
@@ -31,7 +31,7 @@ export default {
       'When the opponent\'s scoring runs through one player. It wears the star down and makes the others take the shots.',
     keys: [
       'Numbering: [x1] is the chaser who follows the star [2]; [x2] and [x3] are the front of the box (left and right), and [x4] and [x5] the back (left and right).',
-      '[x1] never sinks to help: it stays on [2] and fronts the passing lane so [2] cannot catch.',
+      '[x1] never sinks to help. [x1] stays on [2] and fronts the passing lane so [2] cannot catch.',
       'The box leans with the ball. On a wing, the ball-side front takes the ball and the ball-side back drops to the short corner; in the corner, the ball-side back comes out and the ball-side front sinks.',
       'The middle of the box (below the free-throw line) is empty. When the ball goes into the high post, a back defender has to step up.',
       'Nobody may stay in the lane for more than three seconds without guarding someone (defensive three seconds), so the back defender who slides across the lane steps out over the lane line and back in.',
@@ -39,7 +39,7 @@ export default {
     counters: [
       { name: 'Screens for the star', desc: 'Two screens in a row shake the chaser loose. The box defenders cannot easily leave their spots to switch onto the star.' },
       { name: 'Star as decoy', desc: 'The star clears to the far corner and takes the chaser along, and the other four attack the box four on four.' },
-      { name: 'High post', desc: 'A catch at the free-throw line, the middle of the box, makes a back defender step up, and its block empties.' },
+      { name: 'High post', desc: 'A catch at the free-throw line, the middle of the box, makes a back defender step up, and the block behind opens.' },
     ],
     steps: [
       { title: 'The box and the chaser', text: '[1] passes to [3] on the left wing. The box leans to the ball: [x2] takes [3], [x4] drops toward the short corner, [x5] slides across, and [x3] pinches in. [x1] stays glued to the star [2] on the left block.' },

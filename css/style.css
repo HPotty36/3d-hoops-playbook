@@ -172,7 +172,12 @@ kbd {
 .lib-levels { display: flex; margin: 10px 2px 4px; }
 .lib-levels button { flex: 1; display: grid; place-items: center; min-height: 30px; padding: 0 6px; font-size: 12.5px; }
 .lib-levels button[aria-pressed="true"] .diff i.on { background: var(--accent); }
-.lib-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
+/* 스크롤되는 목록의 위아래 끝은 글자가 딱 잘리지 않게 흐려진다 */
+.lib-list {
+  flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; margin-top: 2px; padding: 6px 0 12px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 16px), transparent);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 16px), transparent);
+}
 .lib-sec + .lib-sec { margin-top: 6px; }
 .sec-head {
   display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 0 12px;
@@ -196,7 +201,7 @@ kbd {
 .play-item:hover .reads-badge, .play-item.active .reads-badge { color: var(--text-2); }
 .play-item {
   position: relative;   /* 안의 .sr-only(절대 위치)가 목록 밖으로 빠져 페이지 전체를 늘리지 않게 */
-  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px;
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 12px;   /* 두 줄 이름끼리 붙어 보이지 않게 */
   border-radius: var(--r-lg); text-align: left; font-size: 15px; color: var(--text-sub);
   transition: background-color 150ms var(--ease), color 150ms var(--ease);
 }
@@ -229,7 +234,7 @@ kbd {
 .play-head { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; }
 /* 갈래 · 난이도: 제목 위 머리말이 아니라 제목 아래 한 줄 */
 .play-meta { order: 1; flex-basis: 100%; margin: 0; font-size: 13px; line-height: 1.4; color: var(--text-3); }
-.play-head h2 { min-width: 0; margin: 1px 0 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.play-head h1 { min-width: 0; margin: 1px 0 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* 스코어 버그: 중계 화면처럼 칸이 이어진 띠(쿼터 | 시계 | 공격 점수 | 수비 점수 | 샷 클락). 코트 위가 아니라 제목 옆에 둔다.
    점수는 둥근 칩이 아니라 칸을 채운 팀 색이다 (주황 원은 공격 선수 칩이라 겹치지 않게) */
@@ -281,7 +286,7 @@ kbd {
   position: absolute; inset: 0; display: grid; place-items: center; background: var(--scene);
   color: var(--text-3); font-size: 13px; transition: opacity 400ms var(--ease);
 }
-#loading.hide { opacity: 0; pointer-events: none; }
+#loading.hide { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 400ms var(--ease), visibility 0s 400ms; }
 #loading .ld-fail { display: none; max-width: 36ch; padding: 0 16px; text-align: center; line-height: 1.7; color: var(--text-2); }
 .app-failed #loading .ld-msg { display: none; }
 .app-failed #loading .ld-fail { display: block; }
@@ -293,7 +298,7 @@ kbd {
 #loading .ld-fail button { display: block; margin: 12px auto 0; min-height: 40px; padding: 0 18px; border-radius: 999px; background: var(--seg); color: var(--text); font-weight: 600; }
 
 /* 설명(캡션) */
-#caption { padding: 14px 22px 16px; min-height: 112px; }
+#caption { padding: 12px 22px 14px; min-height: 112px; }
 .cap-top { display: flex; align-items: center; gap: 12px; min-height: 36px; flex-wrap: wrap; }
 /* 지금 단계: 색을 채운 꼬리표가 아니라, 중계 화면의 쿼터 표시처럼 숫자와 가는 구분선 */
 .cap-step {
@@ -309,7 +314,7 @@ kbd {
 .cap-ring { width: 18px; height: 18px; flex: none; }
 .cap-ring circle { fill: none; stroke-width: 2.5; stroke: var(--track); }
 .cap-ring #cap-ring-fill { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 50.27; stroke-dashoffset: 50.27; }
-.cap-status.wait .cap-ring { display: none; }
+.cap-status.wait .cap-ring, .cap-status.end .cap-ring { display: none; }
 #btn-skip {
   display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 8px 0 14px; border-radius: 999px;
   background: var(--accent-soft); font-size: 13px; font-weight: 500; color: var(--text);
@@ -317,10 +322,11 @@ kbd {
 }
 #btn-skip:hover { filter: brightness(1.12); }
 #btn-skip kbd { background: var(--panel); }
-#cap-text { margin: 8px 0 0; color: var(--text-body); font-size: 15.5px; line-height: 1.75; max-width: 72ch; }
+#cap-text { margin: 6px 0 0; color: var(--text-body); font-size: 15.5px; line-height: 1.7; max-width: 72ch; }
 #cap-text b, .summary b, .block b, .bullets b { color: var(--text); font-weight: 600; }
 
-/* 문장 속 선수 칩 */
+/* 문장 속 선수 칩. .nb: 칩과 바로 뒤의 조사를 한 덩어리로 묶는다 */
+.nb { white-space: nowrap; }
 .pc {
   display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px;
   font-size: 12.5px; font-weight: 600; line-height: 1; vertical-align: 1px; margin: 0 1px; border-radius: 999px;
@@ -352,14 +358,16 @@ kbd {
 .tl-seg.cur .tl-bar i { background: var(--accent); }
 .tl-label {
   font-size: 12px; line-height: 1.4; color: var(--text-3);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; overflow: hidden;
 }
+/* 이름이 칸에 다 들어가지 않는 단계는 번호만 (main.js의 fitTimeline) */
+.tl-seg.num:not(.cur) .tl-label span { display: none; }
 /* 지금 단계 이름은 자르지 않는다: 옆 단계 이름 위로 넘쳐도 패널 색 배경으로 덮어 읽히게 */
 .tl-seg.cur .tl-label { color: var(--text); font-weight: 500; overflow: visible; position: relative; z-index: 1; width: max-content; padding-right: 6px; background: var(--panel); }
 .tl-seg.wide + .tl-seg .tl-label { visibility: hidden; }
 .timeline:hover .tl-bar { transform: scaleY(1.25); }
 .tl-head {
-  position: absolute; top: 10px; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%;
+  position: absolute; top: 10px; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; z-index: 2;   /* 분기점의 ◆보다 위 */
   background: var(--head); box-shadow: 0 0 0 4px var(--panel); pointer-events: none;
 }
 .time {
@@ -394,14 +402,14 @@ kbd {
 #info { overflow-y: auto; padding: 24px 24px 28px; min-height: 0; }
 .summary { font-size: 15.5px; line-height: 1.85; color: var(--text-body); margin: 0; }
 .legend {
-  display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 18px; padding: 14px 16px;
+  display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 10px 12px; margin-top: 18px; padding: 14px 16px;
   border-radius: var(--r-lg); background: var(--legend); font-size: 13px; color: var(--legend-text);
 }
 .legend > span { display: inline-flex; align-items: center; gap: 7px; }
 .legend > span[hidden] { display: none; }
 .legend svg { width: 26px; height: 10px; }
 .block { margin-top: 32px; }
-.block h3 { margin: 0 0 10px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
+.block h2 { margin: 0 0 10px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
 .block p { margin: 0; font-size: 14.5px; color: var(--text-sub); line-height: 1.8; }
 
 #info-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -451,6 +459,7 @@ kbd {
 .read-tabs { min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .read-tabs::-webkit-scrollbar { display: none; }
 .read-tabs button { flex: none; min-height: 32px; }
+.read-tabs button:focus-visible, .cam-bar button:focus-visible { outline-offset: -2px; }   /* 스크롤 상자가 테두리를 자르지 않게 안쪽으로 */
 
 /* 분기점 표시(◆): 갈라지는 단계 막대의 왼쪽 끝 */
 .tl-seg.branch { position: relative; }
@@ -460,7 +469,9 @@ kbd {
 }
 
 /* 분기점 선택지: 코트를 가리지 않도록 캡션 자리에. 떠 있는 동안 캡션 본문 대신 보인다 */
-.branch-prompt { margin-top: 10px; animation: bp-in 200ms var(--ease); }
+/* 단계 제목 줄은 접는다: 질문이 제목을 대신하고, 캡션이 덜 높아 코트가 커진다 */
+#caption.has-prompt .cap-top { display: none; }
+.branch-prompt { padding-top: 4px; animation: bp-in 200ms var(--ease); }
 .branch-prompt[hidden] { display: none; }
 @keyframes bp-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 #caption.has-prompt #cap-text, #caption.has-prompt .cap-read { display: none; }
@@ -481,14 +492,18 @@ kbd {
 /* 단계별 모드에서는 지금 선택지로 포커스가 옮겨 오므로, 포커스는 알약 안쪽 선으로 (주황 테두리를 겹치지 않게) */
 .bp-options button:focus-visible { outline: 2px solid var(--text); outline-offset: -5px; }
 .bp-options button.current:focus-visible { outline-color: var(--panel); }
-.bp-foot { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+/* 지금 가리키는 선택지가 무슨 뜻인지 한 줄 (js/reads-ui.js) */
+.bp-desc { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: var(--text-sub); }
+.bp-desc b { margin-right: 8px; font-weight: 600; color: var(--text); }
+.bp-desc:empty { display: none; }
+.bp-foot { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
 .bp-bar { flex: 1; height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; }
 .bp-bar[hidden] { display: none; }
 .bp-bar i { display: block; height: 100%; width: 0; background: var(--accent); }
 .bp-hint { margin-left: auto; font-size: 12.5px; color: var(--text-3); white-space: nowrap; }
 
 /* 분기 직후 캡션: 고른 읽기 + 이유 한 줄 */
-.cap-read { display: flex; align-items: baseline; gap: 10px; margin: 10px 0 0; padding: 9px 12px; border-radius: var(--r-md); background: var(--raised); }
+.cap-read { display: flex; align-items: baseline; gap: 10px; margin: 4px 0 0; }
 .cap-read[hidden] { display: none; }
 .cap-read .chip { flex: none; font-size: 12.5px; font-weight: 600; color: var(--accent-text); }
 .cap-read .why { font-size: 14px; line-height: 1.6; color: var(--text-sub); }
@@ -530,7 +545,7 @@ kbd {
   content: ""; align-self: center; width: 40px; height: 4px; border-radius: 2px; margin-bottom: 6px; background: var(--diff);
 }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 0 2px 4px 4px; }
-.sheet-head h3 { margin: 0; font-size: 17px; font-weight: 600; }
+.sheet-head h2 { margin: 0; font-size: 17px; font-weight: 600; }
 .sheet-head .round-btn { width: 40px; height: 40px; background: var(--raised); }
 .sheet-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .sheet .library { margin-top: 6px; }
@@ -544,7 +559,7 @@ kbd {
 }
 .keys-pop::backdrop { background: var(--backdrop); }
 .keys-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.keys-head h3 { margin: 0; font-size: 17px; font-weight: 600; }
+.keys-head h2 { margin: 0; font-size: 17px; font-weight: 600; }
 .keys-head .round-btn { width: 40px; height: 40px; background: var(--raised); margin-right: -6px; }
 .keys-list { margin: 0; display: grid; }
 .keys-list div { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
@@ -558,10 +573,16 @@ kbd {
 @media (max-width: 1440px) {
   #app { grid-template-columns: 236px minmax(0, 1fr) 328px; }
   .toolbar .cam-bar button { padding: 0 10px; }
+  .brand-link { gap: 10px; }
+  .brand-mark { width: 36px; height: 36px; }
+  .wordmark { font-size: 16px; }
 }
-@media (max-width: 1280px) {
+@media (max-width: 1350px) {
+  #app { grid-template-columns: 236px minmax(0, 1fr) 308px; }
+  .toolbar .cam-bar button { padding: 0 8px; }
   .play-meta { display: none; }
-  .play-head h2 { font-size: 22px; }
+  .play-head h1 { font-size: 20px; }
+  .legend { gap: 10px 8px; padding: 14px; }
 }
 @media (max-width: 1440px) {
   .toolbar.has-bug .play-meta { display: none; }
@@ -570,14 +591,16 @@ kbd {
   .seg.toggles { gap: 4px; }
   #settings .seg button, .seg.toggles button { padding: 0 10px; }
 }
-@media (max-width: 1100px) {
+/* 세 칸이 다 들어가지 않는 폭(태블릿 가로 포함): 한 줄로 쌓고 페이지를 스크롤한다. 1279는 main.js의 mobileMQ와 같아야 한다 */
+@media (max-width: 1279px) {
   #app { display: flex; flex-direction: column; height: auto; }
   #sidebar { background: transparent; padding: 4px 0 0; }
   .brand { padding: 0 4px; }
   .side-foot { display: none; }
   .title-btn { cursor: pointer; }
   .title-btn .chev { display: block; }
-  .view { flex: none; height: 60vh; min-height: 320px; }
+  /* 코트·재생 줄·설명이 첫 화면에 함께 들어오는 높이. 읽는 시간 동안 설명이 화면 밖에 있지 않게 (svh: 주소창이 접혀도 크기가 바뀌지 않는다) */
+  .view { flex: none; height: 60vh; height: clamp(300px, calc(100svh - 370px), 60vh); }
   /* 재생 줄을 코트 바로 아래로 올려 스크롤 없이 멈추고 넘길 수 있게 (그다음 설명, 읽기 탭, 설정) */
   .controls { display: contents; }
   .controls > * { background: var(--panel); border-radius: 18px; padding: 10px 14px; }
@@ -588,67 +611,103 @@ kbd {
   #stage.prompt-open .read-bar { display: none; }
   .toolbar { padding: 0 4px; }
   .play-meta { display: block; }
-  .play-head h2 { flex-basis: 100%; }
+  .play-head h1 { flex-basis: 100%; font-size: 24px; }
   #info { overflow: visible; padding: 22px 18px 28px; }
 }
 @media (max-width: 680px) {
   #app { gap: 10px; }
   .brand-sub { display: none; }
-  .toolbar { flex-wrap: wrap; }
+  .toolbar { flex-wrap: wrap; gap: 8px; }
   /* 제목 줄 옆에 언어·테마 버튼이 붙고, 스코어 버그는 그 아래 한 줄을 따로 쓴다 (버튼 밑으로 넘치지 않게) */
   .play-head { display: contents; }
-  .play-head h2 { flex: 1 1 0; font-size: 22px; white-space: normal; }
+  .play-head h1 { flex: 1 1 0; font-size: 22px; white-space: normal; }
   .score-bug { order: 2; flex-basis: 100%; margin: 0; }
   .tool-right { display: contents; }
   .toolbar .cam-bar { order: 3; flex: 1 0 100%; overflow-x: auto; scrollbar-width: none; }
   .toolbar .cam-bar::-webkit-scrollbar { display: none; }
   .toolbar .cam-bar button { flex: 1 0 auto; padding: 0 10px; }
-  /* 세로 휴대폰에서 코트는 가로로 넓으니 카드도 정사각형에 가깝게: 아래 설명과 분기 선택지가 첫 화면에 들어온다 */
-  .view { height: min(52vh, 96vw); min-height: 300px; border-radius: 18px; }
+  /* 세로 휴대폰: 코트는 가로로 넓으니 카드도 정사각형에 가깝게, 재생 줄과 설명 첫 줄들이 첫 화면에 들어오는 만큼만 */
+  .view { height: min(46vh, 86vw); height: clamp(270px, calc(100svh - 430px), 86vw); min-height: 0; border-radius: 18px; }
   .brand-mark { width: 28px; height: 28px; }
   .wordmark { font-size: 15px; }
   .toggles { margin-left: 0; }
   #caption { padding: 14px 16px 16px; border-radius: 18px; }
   #cap-title { font-size: 16.5px; }
   #cap-text { font-size: 15px; line-height: 1.75; }
-  .cap-status { margin-left: 0; width: 100%; }
-  #btn-skip { margin-left: auto; }
+  /* 읽는 시간 표시는 제목 옆에 고리와 버튼만: 따로 한 줄을 쓰면 끝날 때 설명이 위로 튄다 */
+  .cap-top { flex-wrap: nowrap; gap: 8px; }
+  .cap-step { padding-right: 8px; white-space: nowrap; }
+  #cap-title { flex: 1; line-height: 1.3; }
+  .cap-status { gap: 8px; }
+  .cap-status:not(.end) #cap-status-text { display: none; }
+  #caption.at-end .cap-top { flex-wrap: wrap; }
+  .cap-status.end { width: 100%; justify-content: space-between; }
   .controls { padding: 12px 14px; border-radius: 18px; }
-  #transport { flex-wrap: wrap; gap: 6px 10px; }
+  #transport { flex-wrap: wrap; gap: 6px 8px; }
   .timeline { order: -1; flex-basis: 100%; height: 24px; }
   .tl-label { display: none; }
-  .t-buttons { flex: 1; }
+  .t-buttons { flex: 1; gap: 0; }
+  .icon.play { margin: 0 2px; }
   .time { min-width: 0; }
   #settings { gap: 10px 16px; }
   .set-group { width: 100%; justify-content: space-between; }
-  #score-pop { font-size: 64px; }
+  #score-pop { top: 41%; font-size: 54px; }   /* 작은 글씨까지 어두운 페인트존 안에 들어오게 */
 
   .bp-q { font-size: 15.5px; margin-bottom: 10px; }
   .bp-options { gap: 6px; }
-  .bp-options button { min-height: 38px; padding: 0 12px; font-size: 14px; }
-  .bp-foot { margin-top: 10px; }
-  /* 분기 선택지가 떠 있는 동안에는 단계 제목 줄을 접어, 질문과 선택지가 코트 아래 첫 화면에 들어오게 한다 */
-  #caption.has-prompt .cap-top { display: none; }
-  #caption.has-prompt .branch-prompt { margin-top: 0; }
+  .bp-options button { min-height: 40px; padding: 0 12px; font-size: 14px; }
+  .bp-desc { margin-top: 8px; font-size: 13.5px; }
+  .bp-foot { margin-top: 8px; }
+  /* 읽기 탭: 이름을 윗줄에 두어 탭이 폭을 다 쓴다 */
+  .read-bar { flex-wrap: wrap; gap: 6px 12px; }
+  .read-tabs { max-width: 100%; }
+}
+/* 낮은 화면(주소창이 보이는 휴대폰): 로고 줄을 접고 그만큼 설명에 쓴다 */
+@media (max-width: 680px) and (max-height: 760px) {
+  #sidebar { display: none; }
+  .view { height: clamp(270px, calc(100svh - 390px), 86vw); }
+}
+/* 가로로 든 휴대폰: 왼쪽에 코트, 오른쪽에 재생 줄과 설명 */
+@media (max-width: 1279px) and (orientation: landscape) and (max-height: 500px) {
+  #sidebar, .play-meta { display: none; }
+  #stage { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 8px 10px; align-content: start; align-items: start; }
+  .toolbar { grid-column: 1 / -1; }
+  .view { grid-column: 1; grid-row: 2 / span 6; position: sticky; top: 8px; height: calc(100svh - 74px); min-height: 0; }
+  #transport, #caption, .read-bar, #settings { grid-column: 2; min-width: 0; }
+  #transport { flex-wrap: wrap; gap: 6px 8px; }
+  .timeline { order: -1; flex-basis: 100%; height: 24px; }
+  .tl-label { display: none; }
+  .t-buttons { flex: 1; gap: 0; }
+  .time { min-width: 0; }
+  .cap-top { flex-wrap: wrap; gap: 6px 10px; }
+  .read-bar { flex-wrap: wrap; gap: 6px 12px; }
+  .read-tabs { max-width: 100%; }
 }
 /* 분기 선택지가 떠 있는 동안 같은 선택지를 담은 읽기 탭은 숨긴다 (자리는 그대로 둬 코트 크기가 바뀌지 않게) */
 #stage.prompt-open .read-bar { visibility: hidden; }
 /* 화면 높이가 낮은 노트북: 재생 설정 줄을 버튼(톱니) 뒤 떠 있는 패널로 접어 코트에 자리를 더 준다 */
 .settings-btn { display: none; }
-@media (min-width: 1101px) and (max-height: 820px) {
+@media (min-width: 1280px) and (max-height: 820px) {
   .controls { position: relative; }
   .settings-btn { display: grid; }
   .settings-btn svg { width: 19px; height: 19px; }
   .settings-btn[aria-expanded="true"] { background: var(--raised-2); color: var(--text); }
   #settings { display: none; }
   .controls.show-settings #settings {
-    display: flex; position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 5;
-    padding: 12px 18px; border-top: 0; border-radius: var(--r-xl); background: var(--panel); box-shadow: var(--float-shadow);
+    display: flex; position: absolute; left: 0; right: 0; top: 0; z-index: 5;   /* 읽기 탭 줄 자리에 편다 (설명을 가리지 않게) */
+    padding: 9px 18px; border-top: 0; background: none;
   }
+  .controls.show-settings .read-bar { visibility: hidden; }
 }
 /* 터치 기기에는 없는 키 안내는 숨긴다 */
 @media (hover: none) and (pointer: coarse) {
   .bp-hint kbd, #btn-skip kbd { display: none; }
+  #btn-skip { min-height: 40px; padding: 0 14px; }
+  /* 손가락으로 누르기 쉬운 크기 */
+  .seg button, .speed-wrap select, .bp-options button { min-height: 40px; }
+  .toolbar .seg button, .lib-levels button { min-height: 38px; }
+  .sec-head { min-height: 44px; }
+  .counters .watch { min-height: 36px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }

@@ -17,7 +17,7 @@ export default {
     '공을 가진 선수는 그 자리를 맡은 수비가 막고, 나머지는 공 쪽으로 기웁니다. 레인 안의 수비는 3초를 넘기지 않게 레인 선 밖으로 나갔다 들어옵니다.',
   ],
   counters: [
-    { name: '컷 넘겨받기', desc: '공격수가 구역을 가로질러 컷하면 넘겨주는 순간 두 수비 모두 놓칠 수 있습니다.', read: 'cutter' },
+    { name: '구역 사이 컷', desc: '공격수가 구역을 가로질러 컷하면 넘겨주는 순간 두 수비 모두 놓칠 수 있습니다.', read: 'cutter' },
     { name: '존에 스크린', desc: '맨투맨처럼 붙어 있는 뒷선 수비에게 스크린을 걸어 코너를 엽니다.', read: 'screen-zone' },
     { name: '볼 스크린', desc: '볼 스크린으로 수비 둘을 공에 끌어들인 뒤 반대쪽으로 넘깁니다.', read: 'ball-screen' },
   ],
@@ -25,24 +25,24 @@ export default {
   en: {
     name: 'Matchup Zone',
     summary:
-      'A **combination defense** that starts from the spots of a 2-3 zone, but guards any attacker who enters a defender\'s area like man-to-man. It looks like man-to-man from outside, so the offense is not sure what it is facing. The weak point is the hand-off, when an attacker moves from one area to the next and the defenders must decide who takes over.',
+      'A **combination defense** that starts from the spots of a 2-3 zone, but guards any attacker who enters a defender\'s area like man-to-man. It looks like man-to-man from outside, so the offense is not sure what it is facing. The weak point is the pass-off, when an attacker moves from one area to the next and the defenders must decide who takes over.',
     when:
       'When the opponent has prepared separate zone and man offenses and you want to leave it guessing. It is a hard defense that needs a lot of talking between defenders.',
     keys: [
       'The numbering is the 2-3\'s: [x1] and [x2] are the front two, [x3] and [x4] the back line, and [x5] the middle.',
       'Each defender starts at a 2-3 spot and picks up any attacker who enters its area (about 8 ft) like man-to-man. The closer the attacker, the tighter the defender plays.',
-      'When an attacker leaves an area, the defender hands it off to the next area. That **hand-off** has to be talked through exactly.',
+      'When an attacker leaves an area, the defender passes the cutter off to the next area. That **pass-off** has to be talked through exactly.',
       'The defender whose spot it is guards the ball, and the rest lean toward it. Defenders in the lane step out over the lane line so they never stay three seconds.',
     ],
     counters: [
-      { name: 'Cutter', desc: 'A cut across the areas can make both defenders lose the cutter at the moment of the hand-off.' },
+      { name: 'Cutter', desc: 'A cut across the areas can make both defenders lose the cutter at the moment of the pass-off.' },
       { name: 'Screen the zone', desc: 'Screen a back-line defender who is playing an attacker like man-to-man, and the corner opens.' },
       { name: 'Ball screen', desc: 'Use a ball screen to pull two defenders to the ball, then throw it to the far side.' },
     ],
     steps: [
       { title: 'Ball to the wing', text: '[1] passes to [3] on the right wing. On the ball side it looks like man-to-man: [x2] picks up [3], and [x1] steps up on [5] at the free-throw line because [5] is in its area.' },
       { title: 'Into the overload', text: '[4] runs the baseline to the right short corner and [5] slides down into the right post, so four attackers are on the right. [x4] picks up [4] and [x5] picks up [5], each matching up with whoever is in its area, while [x3] stays home on the weak side.' },
-      { title: 'Cut through the zone', text: '[2] cuts from the left wing through the middle of the lane. [x3] lets [2] go, expecting [x5] to take over, but [x5] is busy with [5] in the post. Nobody picks up [2] (the **hand-off** breaks down).' },
+      { title: 'Cut through the zone', text: '[2] cuts from the left wing through the middle of the lane. [x3] lets [2] go, expecting [x5] to take over, but [x5] is busy with [5] in the post. Nobody picks up [2] (the **pass-off** breaks down).' },
       { title: 'Layup', text: '[3] bounces it to [2] beside the rim, and [2] lays it in before [x3] can turn around.' },
     ],
     reads: {
@@ -67,7 +67,7 @@ export default {
     },
   },
 
-  // 1-3-1 공격: [1] 탑, [2]·[3] 윙, [5] 자유투 라인, [4] 베이스라인 → 오른쪽으로 과부하
+  // 1-3-1 공격: [1] 탑, [2]·[3] 윙, [5] 자유투 라인, [4] 베이스라인 → 오른쪽으로 오버로드
   start: { o1: [0, 28.4], o2: [-18.8, 21.4], o3: [18.8, 21.4], o5: [-1.2, 19.8], o4: [-8.8, 3.4] },
   ball: 'o1',
   steps: [
@@ -78,7 +78,7 @@ export default {
       ball: [{ type: 'pass', to: 'o3', at: 0.3 }],
     },
     {
-      title: '과부하',
+      title: '오버로드',
       dur: 2.8,
       text: '[4]가 베이스라인을 따라 오른쪽 숏코너로 달려가고 [5]는 오른쪽 포스트로 내려가, 오른쪽에 공격수 넷이 모입니다. [x4]는 [4]에게, [x5]는 [5]에게, 각자 구역에 들어온 선수에게 붙고, [x3]는 반대쪽을 지킵니다.',
       move: {
@@ -113,11 +113,11 @@ export default {
     },
   ],
 
-  // 공격 방식별 분기: 오른쪽으로 과부하가 만들어진 뒤(2단계 끝) 갈라진다. 기본(위 3·4단계)은 컷.
+  // 공격 방식별 분기: 오른쪽으로 오버로드가 만들어진 뒤(2단계 끝) 갈라진다. 기본(위 3·4단계)은 컷.
   reads: {
     at: 2,
     prompt: '공격은 이 존의 어디를 노릴까요?',
-    base: { id: 'cutter', label: '컷 넘겨받기', why: '구역에서 구역으로 넘어가는 커터는 잠깐 아무의 것도 아닙니다. 그 틈의 커터에게 줍니다.' },
+    base: { id: 'cutter', label: '구역 사이 컷', why: '구역에서 구역으로 넘어가는 커터는 잠깐 아무의 것도 아닙니다. 그 틈의 커터에게 줍니다.' },
     options: [
       {
         id: 'screen-zone',

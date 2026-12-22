@@ -50,7 +50,7 @@ export default {
     ],
     reads: {
       prompt: 'How does the defense play the Spain pick and roll?',
-      base: { label: 'Help on the roller', why: 'If the shooter\'s defender drops to help on the roller, the shooter who set the back screen and popped is open.' },
+      base: { label: 'Help on the roller', desc: '[x2], guarding the shooter, drops down to help on the roller.', why: 'If the shooter\'s defender drops to help on the roller, the shooter who set the back screen and popped is open.' },
       options: [
         {
           label: 'Stay with the shooter', why: 'If the shooter is never left, nobody is left to stop the roller. Throw it up to the big rolling to the rim.',
@@ -142,7 +142,7 @@ export default {
   reads: {
     at: 1,
     prompt: '수비는 스페인 픽앤롤을 어떻게 막을까요?',
-    base: { id: 'help-roller', label: '롤맨 도움', why: '슈터의 수비가 롤맨을 도우러 내려가면, 백스크린을 걸고 팝한 슈터가 빕니다.' },
+    base: { id: 'help-roller', label: '롤맨 도움', desc: '슈터를 막던 [x2]가 내려가 롤맨을 돕습니다.', why: '슈터의 수비가 롤맨을 도우러 내려가면, 백스크린을 걸고 팝한 슈터가 빕니다.' },
     options: [
       {
         id: 'stay-home',

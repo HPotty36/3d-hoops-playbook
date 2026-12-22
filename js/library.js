@@ -1,6 +1,6 @@
 // 작전 목록: 갈래(공격 세트 / 특수 상황 / 수비 전술)별로 접고 펼치며, 검색과 난이도로 거른다.
 // filterPlays·normalize는 DOM이 없는 순수 함수라 Node 테스트에서도 쓴다.
-import { readIds } from './reads.js';
+import { readIds, readLabels } from './reads.js';
 
 // 대소문자, 공백, 하이픈을 무시하고 &는 and로 읽는다 ('Pick-and Roll', 'pick & roll' → 'pickandroll')
 export function normalize(s) {
@@ -8,7 +8,7 @@ export function normalize(s) {
 }
 
 // 갈래 이름으로도 찾는다 (두 언어의 갈래·큰 갈래 이름 + 흔히 쓰는 말). labelsFor(key) → [한국어, 영어]
-const CAT_EXTRA = { blob: ['inbound', 'inbounds', 'BLOB'], slob: ['inbound', 'inbounds', 'SLOB'], ato: ['ATO'] };
+const CAT_EXTRA = { early: ['transition', 'fast break', '속공'], blob: ['inbound', 'inbounds', 'BLOB'], slob: ['inbound', 'inbounds', 'SLOB'], ato: ['ATO'] };
 export function categoryTerms(sections, labelsFor) {
   const out = {};
   for (const sec of sections) {
@@ -21,21 +21,23 @@ export function categoryTerms(sections, labelsFor) {
 // 세 글자 이하의 로마자 검색어(ato, lob, pop)는 낱말 첫머리에서만 맞춘다 ('ato'가 Elevator에 걸리지 않게)
 const ACRONYM = /\b[A-Z]{2,}\b/g;
 const WORD = /[\s\-–—/,.()·]+/;
+const wordStarts = (s, q) => normalize(s).startsWith(q) || s.split(WORD).some((w) => normalize(w).startsWith(q));
 function matches(s, q) {
   const n = normalize(s);
   if (n.startsWith(q)) return true;
-  if (/^[a-z]{1,3}$/.test(q)) return s.split(WORD).some((w) => normalize(w).startsWith(q));
+  if (/^[a-z]{1,3}$/.test(q)) return wordStarts(s, q);
   if (normalize(s.replace(ACRONYM, ' ')).includes(q)) return true;
   return (s.match(ACRONYM) || []).some((a) => normalize(a).startsWith(q));
 }
 
-// 한국어 이름, 영어 이름, 별칭, 갈래 이름을 UI 언어와 상관없이 모두 찾는다. level 0 = 전체, 1~3 = 그 난이도만.
+// 한국어 이름, 영어 이름, 별칭, 갈래 이름, 읽기 이름(드롭, switch…)을 UI 언어와 상관없이 모두 찾는다. level 0 = 전체, 1~3 = 그 난이도만.
 export function filterPlays(plays, query, level, catTerms = {}) {
   const q = normalize(query);
   return plays.filter((p) => {
     if (level && p.difficulty !== level) return false;
     if (!q) return true;
-    return [p.name, p.en?.name, ...(p.aliases || []), ...(catTerms[p.category] || [])].some((s) => s && matches(String(s), q));
+    return [p.name, p.en?.name, ...(p.aliases || []), ...(catTerms[p.category] || [])].some((s) => s && matches(String(s), q))
+      || readLabels(p).some((s) => wordStarts(s, q));   // 읽기 이름은 낱말 첫머리만 ('라인'이 '베이스라인 막기'에 걸리지 않게)
   });
 }
 
@@ -147,6 +149,7 @@ export function createLibrary({ plays, sections, tr, localize, onSelect, collaps
     // 결과가 없으면 빈 목록 대신 안내 문구를 검색창 바로 아래에 둔다
     list.hidden = hits.size === 0;
     empty.hidden = hits.size > 0;
+    empty.textContent = tr(level && query ? 'lib.empty.level' : 'lib.empty');   // 난이도로 거르는 중이면 그 때문일 수 있음을 알린다
     list.querySelectorAll('.play-item').forEach((b) => b.addEventListener('click', () => onSelect(+b.dataset.idx)));
     list.querySelectorAll('.sec-head').forEach((h) => h.addEventListener('click', () => {
       if (normalize(query)) return;   // 검색 중에는 갈래가 모두 펼쳐져 있으므로 접기 상태를 바꾸지 않는다
@@ -184,7 +187,6 @@ export function createLibrary({ plays, sections, tr, localize, onSelect, collaps
     input.placeholder = tr('lib.search');
     input.setAttribute('aria-label', tr('lib.search'));
     list.setAttribute('aria-label', tr('aria.plays'));
-    empty.textContent = tr('lib.empty');
     renderLevels();
     renderList();
   }
