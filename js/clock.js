@@ -15,7 +15,7 @@ export function clockStart(play, cp) {
 
 // 득점(마지막 슛이 림에 닿는 순간) 뒤 경기 시계는 4쿼터·연장의 마지막 2분에만 멈춘다(NBA·FIBA 공통).
 // 그 밖에는 작전이 끝날 때까지 흐른다. 득점이 없으면 끝까지 흐른다
-export const lastScoreT = (cp) => (cp.scores.length ? cp.scores.at(-1).t : null);
+const lastScoreT = (cp) => (cp.scores.length ? cp.scores.at(-1).t : null);
 export function clockStop(play, cp) {
   const ts = lastScoreT(cp);
   if (ts == null) return cp.end;

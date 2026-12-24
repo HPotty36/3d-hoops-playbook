@@ -82,5 +82,5 @@ export function createReadsUI({ tabs, prompt, tr, fmt, onTab, onPick }) {
     if (f != null) b.firstElementChild.style.width = `${Math.round(f * 1000) / 10}%`;
   }
 
-  return { render, setCurrent, showPrompt, hidePrompt, setPromptProgress, promptHtml, get current() { return current; } };
+  return { render, showPrompt, hidePrompt, setPromptProgress, promptHtml };
 }

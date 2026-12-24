@@ -1,7 +1,7 @@
 // 마네킹 스타일 선수 모델과 공. 포즈(달리기·수비 자세·스크린·슛)를 절차적으로 만든다.
 import * as THREE from 'three';
 
-export const TEAM = {
+const TEAM = {
   off: { jersey: 0xee7a3a, shorts: 0xc2501c, css: '#ee7a3a', text: '#2a1608' },   // UI 강조색과 같은 주황
   def: { jersey: 0x3a6fd8, shorts: 0x1f4bb0, css: '#3a6fd8', text: '#ffffff' },   // UI 수비 칩과 같은 파랑
 };
@@ -47,8 +47,7 @@ function limb(radiusTop, radiusBottom, length, mat) {
 }
 
 export function createPlayer(id) {
-  const team = id[0] === 'o' ? 'off' : 'def';
-  const colors = TEAM[team];
+  const colors = id[0] === 'o' ? TEAM.off : TEAM.def;
   const jersey = new THREE.MeshStandardMaterial({ color: colors.jersey, roughness: 0.55 });
   const shorts = new THREE.MeshStandardMaterial({ color: colors.shorts, roughness: 0.6 });
   const skin = new THREE.MeshStandardMaterial({ color: MANNEQUIN, roughness: 0.42, metalness: 0.15 });
@@ -135,7 +134,7 @@ export function createPlayer(id) {
   wall.renderOrder = 4;
 
   return {
-    id, team, root, body, legL, legR, armL, armR, ring, focus, label, wall,
+    root, body, legL, legR, armL, armR, focus, label, wall,
     heading: 0, phase: Math.random() * 6,
   };
 }
@@ -202,11 +201,11 @@ export function posePlayer(p, s, dt) {
 }
 
 // 오른손 위치 (드리블 계산용). heading 기준으로 앞·옆 오프셋
-export function handPoint(p, side = 1) {
+export function handPoint(p) {
   const h = p.heading;
   const fx = Math.sin(h), fz = Math.cos(h);
-  const rx = -fz * side, rz = fx * side; // 오른쪽 = 로컬 -x
-  return { x: p.root.position.x + fx * 1.1 + rx * 1.5, z: p.root.position.z + fz * 1.1 + rz * 1.5, fx, fz };
+  const rx = -fz, rz = fx; // 오른쪽 = 로컬 -x
+  return { x: p.root.position.x + fx * 1.1 + rx * 1.5, z: p.root.position.z + fz * 1.1 + rz * 1.5 };
 }
 
 // 공을 가진 선수의 번호 뒤에 까는 밝은 원. 등에 가려 공이 보이지 않을 때도 누가 공을 가졌는지 알 수 있다
