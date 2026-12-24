@@ -25,7 +25,7 @@ export const SCENE_THEMES = {
 };
 
 // 로고 마크(assets/logo-mark.svg)를 캔버스에 그린다. (cx, cy) 중심, size px
-export function drawMark(g, cx, cy, size) {
+function drawMark(g, cx, cy, size) {
   const k = size / 48;
   g.save();
   g.translate(cx - size / 2, cy - size / 2);
@@ -207,7 +207,7 @@ export function buildCourt(scene, renderer, { hiRes = true, theme = 'dark' } = {
     setHoop(SCENE_THEMES[next]);
   };
 
-  return { floor, setTheme, ...hoopParts };
+  return { setTheme, ...hoopParts };
 }
 
 function buildHoop(scene) {
@@ -288,5 +288,5 @@ function buildHoop(scene) {
     post.castShadow = base.castShadow = !on;
   };
   const setTheme = (tc) => { white.color.set(tc.board); net.material.color.set(tc.net); };
-  return { rim, net, hoop, fadeSupport, setTheme };
+  return { net, fadeSupport, setTheme };
 }

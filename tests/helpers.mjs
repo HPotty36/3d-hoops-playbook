@@ -7,7 +7,7 @@ const bad = (p) => !Number.isFinite(p.x) || !Number.isFinite(p.z);
 
 // 3점 라인(court.js와 같은 모양: 코너 22ft 직선 + 23.75ft 아크) 바깥으로 얼마나 떨어져 있는지. 안쪽이면 음수.
 const ARC_Z = BASKET.z + Math.sqrt(23.75 ** 2 - 22 ** 2);
-export const beyondArc = (p) => (p.z <= ARC_Z ? Math.abs(p.x) - 22 : dist2(p, BASKET) - 23.75);
+const beyondArc = (p) => (p.z <= ARC_Z ? Math.abs(p.x) - 22 : dist2(p, BASKET) - 23.75);
 
 // 기본 카메라(코치)가 데스크톱 화면(16:10)에서 선수 전신을 담는 범위. 1440×900에서 잰 값:
 // 하프라인 쪽으로 z 36까지는 코트 폭 전체, z 40까지는 가운데(|x| ≤ 12)만 보인다. 바닥 링이 잘리지 않게 1.5 ft 여유를 둔다.
@@ -126,7 +126,7 @@ export function sampleMotion(cp, dt = 1 / 120) {
 // 수비 3초(프로 규칙): 레인(|x| ≤ 8, 0 ≤ z ≤ 19) 안에서 누구도 팔 길이(3.5 ft) 안에 두지 않은 채
 // 3.0초를 넘게 머물면 위반이다. 레인을 나가거나 누군가를 막으면 다시 센다. 첫 슛이 손을 떠나면 세지 않는다.
 const LANE_X = 8, LANE_Z = 19, GUARD = 3.5, D3S_LIMIT = 3;
-export const inLane = (p) => Math.abs(p.x) <= LANE_X && p.z >= 0 && p.z <= LANE_Z;
+const inLane = (p) => Math.abs(p.x) <= LANE_X && p.z >= 0 && p.z <= LANE_Z;
 export function threeSecondViolations(cp) {
   const out = [];
   const dt = 1 / 60;

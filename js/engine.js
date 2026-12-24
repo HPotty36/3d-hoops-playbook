@@ -20,23 +20,23 @@ const DENY_GAP = 2.6;      // 혼합 수비의 추격조가 공 없는 에이스
 // 수비 3초(프로 규칙): 레인 안에서 누구도 팔 길이 안에 두지 않은 채 3초를 넘게 머물 수 없다
 export const LANE_X = 8;          // 레인 폭의 절반(ft)
 export const LANE_Z = 19;         // 베이스라인 → 자유투 라인(ft)
-export const D3S_GUARD = 3.5;     // 이 거리 안에 공격수가 있으면 '막는 중'
-export const D3S_OUT_BY = 2.8;    // 세기가 이 시간(초)에 닿기 전에 레인 밖에 있어야 한다
-export const D3S_STEP = 0.6;      // 레인 선 밖으로 나가 서는 거리(ft)
-export const D3S_SPEED = 10;      // 나갔다 오는 속도(ft/s, 가볍게 뛰는 정도)
+const D3S_GUARD = 3.5;     // 이 거리 안에 공격수가 있으면 '막는 중'
+const D3S_OUT_BY = 2.8;    // 세기가 이 시간(초)에 닿기 전에 레인 밖에 있어야 한다
+const D3S_STEP = 0.6;      // 레인 선 밖으로 나가 서는 거리(ft)
+const D3S_SPEED = 10;      // 나갔다 오는 속도(ft/s, 가볍게 뛰는 정도)
 const D3S_HOLD = 0.4;             // 밖에서 머무는 시간(초)
 const D3S_CAP = 30;               // 원래 움직임과 합친 속도가 이보다 빨라지게는 비키지 않는다(ft/s)
 const ZONE_W = 0.6;               // 존 자리는 지난 0.6초 동안의 표 자리를 평균한다(패스를 따라 움직이되 공처럼 빠르지 않게)
 const ZONE_CLOSE = 0.6;          // 존의 공 담당은 공이 도착한 뒤 이만큼 더 걸려 다가선다(클로즈아웃)
 // 매치업 존(area 모드): 표 자리에서 AREA_R 안의 공격수 쪽으로, 가까울수록 세게(최대 AREA_PULL) 끌려간다
 export const AREA_R = 8;
-export const AREA_PULL = 0.85;
+const AREA_PULL = 0.85;
 
 // 패스 길: 날아가는 공(7.5 ft 아래)은 수비 몸통(반경 BODY)을 지나지 않는다. 수비가 LANE_CLEAR만큼 비켜 선다
 export const BODY = 1.4;
-export const LANE_CLEAR = 1.75;
-export const PASS_CLEAR_Y = 7.5;
-export const LANE_EASE = 0.25;    // 비켜 서고 돌아오는 시간(초)
+const LANE_CLEAR = 1.75;
+const PASS_CLEAR_Y = 7.5;
+const LANE_EASE = 0.25;    // 비켜 서고 돌아오는 시간(초)
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (t) => t * t * (3 - 2 * t);
@@ -52,7 +52,7 @@ function makeSegment(start, spec, s0, dur) {
   const o = Array.isArray(spec) ? { path: spec } : spec;
   const pts = [start, ...o.path.map(toV)];
   const [a, b] = o.t || [0, 1];
-  const seg = { pts, t0: s0 + a * dur, t1: s0 + b * dur, ease: o.ease || 'sine', end: pts[pts.length - 1], curve: null };
+  const seg = { pts, t0: s0 + a * dur, t1: s0 + b * dur, end: pts[pts.length - 1], curve: null };
   if (pts.length > 2) {
     seg.curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(p.x, 0, p.z)), false, 'centripetal');
   }
@@ -62,16 +62,13 @@ function makeSegment(start, spec, s0, dur) {
 function segAt(seg, t) {
   if (t <= seg.t0) return seg.pts[0];
   if (t >= seg.t1) return seg.end;
-  let u = (t - seg.t0) / (seg.t1 - seg.t0);
-  if (seg.ease === 'sine') u = easeSine(u);
-  else if (seg.ease === 'in') u = u * u;
-  else if (seg.ease === 'out') u = 1 - (1 - u) * (1 - u);
+  const u = easeSine((t - seg.t0) / (seg.t1 - seg.t0));
   if (!seg.curve) return lerp2(seg.pts[0], seg.end, u);
   const p = seg.curve.getPointAt(u);
   return v2(p.x, p.z);
 }
 
-export function segSamples(seg, n = 40) {
+function segSamples(seg, n = 40) {
   if (!seg.curve) return [seg.pts[0], seg.end];
   return seg.curve.getSpacedPoints(n).map((p) => v2(p.x, p.z));
 }
@@ -88,15 +85,14 @@ function flightTime(kind, d) {
 
 // ── 컴파일 ────────────────────────────────────────────────────
 export function compilePlay(play) {
-  const compileStart = performance.now();
   const steps = [];
   const tracks = Object.fromEntries(OFF.map((id) => [id, []]));
   const start = Object.fromEntries(OFF.map((id) => [id, toV(play.start[id])]));
   const pos = { ...start };
   let s = 0;
 
-  play.steps.forEach((st, k) => {
-    const info = { ...st, index: k, s0: s, s1: s + st.dur, segs: {} };
+  play.steps.forEach((st) => {
+    const info = { ...st, s0: s, s1: s + st.dur, segs: {} };
     for (const [id, spec] of Object.entries(st.move || {})) {
       const seg = makeSegment(pos[id], spec, s, st.dur);
       tracks[id].push(seg);
@@ -722,7 +718,7 @@ export function compilePlay(play) {
         face = v2(p.x + dir.x, p.z + dir.z);
       }
       // hold: 단계가 끝난 뒤에도 스크린 자세를 유지하는 시간(초)
-      screenWindows.push({ who: sc.by, t0, t1: (sc.until != null ? st.s0 + sc.until * st.dur : st.s1) + (sc.hold ?? 0.25), pos: p, face });
+      screenWindows.push({ who: sc.by, t0, t1: st.s1 + (sc.hold ?? 0.25), pos: p, face });
     }
   });
 
@@ -733,7 +729,6 @@ export function compilePlay(play) {
     end,
     notes,
     focus,
-    jumps,
     scores,
     bsegs,
     stepIndexAt,
@@ -759,7 +754,6 @@ export function compilePlay(play) {
       const s = shiftOf(d, t), l = laneShift(d, t);
       return s.x !== 0 || s.z !== 0 || l.x !== 0 || l.z !== 0;
     },
-    compileMs: 0,
     offense(t) {
       return Object.fromEntries(OFF.map((id) => [id, offAt(id, t)]));
     },
@@ -788,7 +782,6 @@ export function compilePlay(play) {
       return jumps.some((j) => j.who === id && j.kind !== 'catch' && t >= j.t - 0.35 && t <= j.t + 0.35);
     },
   };
-  cp.compileMs = performance.now() - compileStart;
   return cp;
 }
 
@@ -801,7 +794,7 @@ export function ballAir(b, t) {
   const z = b.from.z + (b.to.z - b.from.z) * u;
   if (b.type === 'shot') {
     const y = b.from.y + (b.to.y - b.from.y) * u + 4 * b.apex * u * (1 - u);
-    return { x, y, z, spin: u };
+    return { x, y, z };
   }
   const d = dist2(b.from, b.to);
   let y;
@@ -817,7 +810,7 @@ export function ballAir(b, t) {
   } else {
     y = 4.8 + 4 * (0.5 + d * 0.018) * u * (1 - u) - 0.3 * u;
   }
-  return { x, y, z, spin: u };
+  return { x, y, z };
 }
 
 // 림을 통과한 공이 그물 아래로 떨어져 튀는 모습
@@ -827,7 +820,7 @@ function dropAt(dt) {
   const x = BASKET.x, z0 = BASKET.z;
   let z = z0;
   // 그물 통과 (0.18초 동안 천천히)
-  if (t < 0.18) return { x, y: y0 - 4 * t, z, spin: 0 };
+  if (t < 0.18) return { x, y: y0 - 4 * t, z };
   t -= 0.18;
   y0 -= 0.72;
   z = z0 + Math.min(t, 2) * 1.6;
@@ -836,10 +829,10 @@ function dropAt(dt) {
   for (let i = 0; i < 6; i++) {
     const disc = v * v + 2 * g * (y - 0.39);
     const tHit = (v + Math.sqrt(Math.max(0, disc))) / g;
-    if (t < tHit) return { x, y: y + v * t - 0.5 * g * t * t, z, spin: 0 };
+    if (t < tHit) return { x, y: y + v * t - 0.5 * g * t * t, z };
     t -= tHit;
     v = Math.sqrt(Math.max(0, disc)) * 0.55;
     y = 0.39;
   }
-  return { x, y: 0.39, z, spin: 0 };
+  return { x, y: 0.39, z };
 }

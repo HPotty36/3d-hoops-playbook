@@ -116,8 +116,8 @@ export class CameraRig {
   }
 
   // 공 추적은 상자에 맞추지 않고 공 주변을 본다. 좁은 화면에서는 더 물러난다
-  followPose(ball) {
-    const target = followTarget(ball || this.lastBall);
+  followPose() {
+    const target = followTarget(this.lastBall);
     return { pos: target.clone().addScaledVector(FOLLOW_OFFSET, this.followScale()), target };
   }
 
@@ -126,8 +126,8 @@ export class CameraRig {
     return aspect < need ? Math.min(2.4, Math.pow(need / aspect, aspect < 1 ? 1.15 : 0.85)) : 1;
   }
 
-  presetFor(mode, ball) {
-    if (mode === 'follow') return this.followPose(ball);
+  presetFor(mode) {
+    if (mode === 'follow') return this.followPose();
     const p = PRESETS[mode];
     const target = new THREE.Vector3(...p.target);
     const dir = new THREE.Vector3(...p.pos).sub(target).normalize();

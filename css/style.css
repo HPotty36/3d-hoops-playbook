@@ -627,10 +627,9 @@ kbd {
   .toolbar .cam-bar::-webkit-scrollbar { display: none; }
   .toolbar .cam-bar button { flex: 1 0 auto; padding: 0 10px; }
   /* 세로 휴대폰: 코트는 가로로 넓으니 카드도 정사각형에 가깝게, 재생 줄과 설명 첫 줄들이 첫 화면에 들어오는 만큼만 */
-  .view { height: min(46vh, 86vw); height: clamp(270px, calc(100svh - 430px), 86vw); min-height: 0; border-radius: 18px; }
+  .view { height: min(46vh, 86vw); height: clamp(270px, calc(100svh - 430px), 86vw); border-radius: 18px; }
   .brand-mark { width: 28px; height: 28px; }
   .wordmark { font-size: 15px; }
-  .toggles { margin-left: 0; }
   #caption { padding: 14px 16px 16px; border-radius: 18px; }
   #cap-title { font-size: 16.5px; }
   #cap-text { font-size: 15px; line-height: 1.75; }
@@ -642,7 +641,6 @@ kbd {
   .cap-status:not(.end) #cap-status-text { display: none; }
   #caption.at-end .cap-top { flex-wrap: wrap; }
   .cap-status.end { width: 100%; justify-content: space-between; }
-  .controls { padding: 12px 14px; border-radius: 18px; }
   #transport { flex-wrap: wrap; gap: 6px 8px; }
   .timeline { order: -1; flex-basis: 100%; height: 24px; }
   .tl-label { display: none; }
@@ -672,7 +670,7 @@ kbd {
   #sidebar, .play-meta { display: none; }
   #stage { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 8px 10px; align-content: start; align-items: start; }
   .toolbar { grid-column: 1 / -1; }
-  .view { grid-column: 1; grid-row: 2 / span 6; position: sticky; top: 8px; height: calc(100svh - 74px); min-height: 0; }
+  .view { grid-column: 1; grid-row: 2 / span 6; position: sticky; top: 8px; height: calc(100svh - 74px); }
   #transport, #caption, .read-bar, #settings { grid-column: 2; min-width: 0; }
   #transport { flex-wrap: wrap; gap: 6px 8px; }
   .timeline { order: -1; flex-basis: 100%; height: 24px; }
